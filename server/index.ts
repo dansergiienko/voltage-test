@@ -9,11 +9,14 @@
 
 import { Database } from 'bun:sqlite'
 import { timingSafeEqual } from 'node:crypto'
+import { mkdirSync } from 'node:fs'
 
 const env = Bun.env
 const KEY = env.RESULTS_KEY || ''
 const SITES = (env.SITES || 'https://dansergiienko.github.io').split(',')
-const db = new Database(`${env.DATA_DIR || '/data'}/test.db`, { create: true })
+const DIR = env.DATA_DIR || '/data'
+mkdirSync(DIR, { recursive: true })
+const db = new Database(`${DIR}/test.db`, { create: true })
 db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL')
 db.exec(`
   CREATE TABLE IF NOT EXISTS people (sid TEXT PRIMARY KEY, since INTEGER, seen INTEGER, info TEXT, hidden INTEGER DEFAULT 0);
@@ -36,7 +39,8 @@ const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max
 const save = db.transaction((sid: string, list: any[]) => {
   const now = Date.now()
   const hello = list.find((e) => e?.e === 'hello')
-  addPerson.run(sid, now, hello ? JSON.stringify(hello.d ?? {}).slice(0, 600) : null)
+  const info = hello ? JSON.stringify(hello.d ?? {}) : null
+  addPerson.run(sid, now, info && info.length < 800 ? info : null)
   for (const e of list) {
     if (!e || !KINDS.has(e.e)) continue
     const d = e.d === undefined ? null : JSON.stringify(e.d)
