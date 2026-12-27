@@ -153,6 +153,9 @@
 /* список оплат, повний і короткий для головної */
 .look .list3 .tr { grid-template-columns: 88px 1.5fr 1fr .9fr 2fr 1.75fr 1.3fr }
 .look .list3.brief .tr { grid-template-columns: 88px 1.6fr 1fr 1.5fr 1.5fr }
+@media (min-width: 761px) and (max-width: 1240px) {
+  .look .list3.tight .tr { grid-template-columns: 84px 1.15fr 78px 66px 1.35fr 1.3fr 1fr; gap: 0 10px; padding: 0 14px; font-size: 14px; line-height: 19px }
+}
 .look .brief :is(.from, .ship) { display: none }
 .look .list3 .tr > .id { overflow: visible }
 .look .list3 .tr:not(.th) > .id { color: var(--press); font-weight: 600; white-space: nowrap }

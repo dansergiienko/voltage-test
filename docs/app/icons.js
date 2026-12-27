@@ -35,4 +35,4 @@ const PATHS = {
   down: [24, 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'],
 }
 
-export const Icon = ({ n, s = 24, cls = '' }) => html`<svg class=${'i ' + cls} style=${{ width: s, height: s }} viewBox=${`0 0 ${PATHS[n][0]} ${PATHS[n][0]}`} aria-hidden="true"><path fill-rule="evenodd" d=${PATHS[n][1]}/></svg>`
+export const Icon = ({ n, s = 24, cls = '' }) => html`<svg class=${'i ' + cls} style=${{ width: s + 'px', height: s + 'px' }} viewBox=${`0 0 ${PATHS[n][0]} ${PATHS[n][0]}`} aria-hidden="true"><path fill-rule="evenodd" d=${PATHS[n][1]}/></svg>`

@@ -309,6 +309,7 @@ main { grid-area: 2 / 2 / 3 / 3; position: relative; overflow: hidden auto; outl
 }
 /* на малому ноутбуці сім колонок платежів тісніші, але суми й стани видно повністю */
 @media (max-width: 1240px) {
+  .table .tag { white-space: normal }
   .table.n7:not(.plain) .tr { grid-template-columns: 84px 1.15fr 78px 66px 1.35fr 1.3fr 1fr; gap: 0 10px; padding: 0 14px; font-size: 14px; line-height: 19px }
 }
 /* на вузькому екрані таблиця їде вбік, а не стискає слова */

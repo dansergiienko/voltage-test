@@ -24,7 +24,7 @@ export function Btn({ kind, go, arg, act, say, closed, off, wide, children, t })
     if (say && !said) { setW(ref.current.offsetWidth); setSaid(true) }
     if (go) nav.go(go, arg)
   }
-  return html`<button ref=${ref} type="button" class=${cls('btn', kind, off && 'off', said && 'said', wide && 'wide')} style=${said && w ? { minWidth: w } : null}
+  return html`<button ref=${ref} type="button" class=${cls('btn', kind, off && 'off', said && 'said', wide && 'wide')} style=${said && w ? { minWidth: w + 'px' } : null}
     data-closed=${closed ? '' : null} data-t=${t} onClick=${press}>${said ? say : children}</button>`
 }
 
