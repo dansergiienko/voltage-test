@@ -17,7 +17,7 @@ const SITES = (env.SITES || 'https://dansergiienko.github.io').split(',')
 const DIR = env.DATA_DIR || '/data'
 mkdirSync(DIR, { recursive: true })
 const db = new Database(`${DIR}/test.db`, { create: true })
-db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL')
+db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA secure_delete = ON')
 db.exec(`
   CREATE TABLE IF NOT EXISTS people (sid TEXT PRIMARY KEY, since INTEGER, seen INTEGER, info TEXT, hidden INTEGER DEFAULT 0);
   CREATE TABLE IF NOT EXISTS events (row INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, n INTEGER, at INTEGER, k TEXT, t INTEGER, e TEXT, s TEXT, x TEXT, d TEXT, UNIQUE (sid, n));

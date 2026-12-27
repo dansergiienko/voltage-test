@@ -7,7 +7,7 @@ export const RESULT = { ok: 'Впорались', part: 'Наполовину', 
 const MINUTE = 60000
 
 // Рядок із сервера: [row, sid, n, at, k, t, e, s, x, d]
-const read = ([, sid, n, at, k, t, e, s, x, d]) => ({ sid, n, at, k, t, e, s, x, d: d ? JSON.parse(d) : {} })
+const read = ([, sid, n, at, k, t, e, s, x, d]) => ({ sid, n, at, k, t, e, s, x, d: (d && JSON.parse(d)) || {} })
 
 export function people(rows, list, now) {
   const map = new Map(list.map((p) => [p.sid, { ...p, info: p.info ? JSON.parse(p.info) : {}, events: [], tries: [] }]))

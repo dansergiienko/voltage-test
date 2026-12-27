@@ -1,7 +1,7 @@
 // Сторінка результатів. Сама просить нові події кожні чотири секунди, доки вкладка відкрита.
 // Без ключа в адресі (#k=...) не показує нічого
 
-import { html, render, useState, useEffect, useLayoutEffect, useMemo, useRef } from '../app/lib.js'
+import { html, render, useState, useEffect, useErrorBoundary, useLayoutEffect, useMemo, useRef } from '../app/lib.js'
 import { ENDPOINT } from '../app/config.js'
 import { TASKS, SETS, FREE, LOOKS3 } from '../app/tasks.js'
 import { SCREENS, pose } from '../app/store.js'
@@ -114,7 +114,13 @@ function find(box, e) {
   return near || el
 }
 
-function Screen({ at, dots, wide }) {
+// Запис зі старої версії сайту може не лягти на теперішній екран. Тоді без картинки, але сторінка живе
+function Screen(props) {
+  const [broken] = useErrorBoundary()
+  return broken ? html`<p class="blank">Цей екран показати не вдалося.</p>` : html`<${Shot} ...${props}/>`
+}
+
+function Shot({ at, dots, wide }) {
   const box = useRef(), inner = useRef()
   const [k, setK] = useState(.4)
   const [spots, setSpots] = useState([])
@@ -212,7 +218,7 @@ function Person({ p, first, onHide, close }) {
     <div class="tabs-r">${p.tries.map((x) => html`<button type="button" aria-pressed=${String(x === t)} onClick=${() => setK(x.k)}>${name(x.k)}</button>`)}</div>
     ${t && !t.plain && html`<p class="line"><${Mark} t=${t}/> за ${clock(t.time)}, ${plural(t.clicks, 'клік', 'кліки', 'кліків')}, ${plural(t.faults.length, 'помилка', 'помилки', 'помилок')}${t.backs ? `, ${plural(t.backs, 'повернення', 'повернення', 'повернень')} назад` : ''}${t.read ? `, завдання читали ${Math.round(t.read / 1000)} с` : ''}${t.note ? `. ${t.note}` : ''}</p>`}
     ${t?.plain ? html`<ul class="says">${t.answers.map((a) => html`<li>${[].concat(a.d.v).filter(Boolean).join(', ')} <span>${a.x}</span></li>`)}</ul>` : now && html`<div class="cols play"><ol class="steps-r" ref=${list} onKeyDown=${walk}>${steps.map((e, n) => { const [a, b] = PHRASE[e.e](e); return html`<li class=${cls(e.e === 'fault' && 'bad', e.e === 'reached' && 'good', n === i && 'on')}><button type="button" onClick=${() => setI(n)}><span>${clock(e.t)}</span><b>${a}</b> ${b}</button></li>` })}</ol>
-      <div class="stick">${now.at?.s ? html`<${Screen} at=${now.at} dots=${now.d.f ? [now] : []} wide/>` : null}</div></div>`}</section>`
+      <div class="stick">${now.at?.s ? html`<${Screen} key=${now.at.s + '|' + now.at.a} at=${now.at} dots=${now.d.f ? [now] : []} wide/>` : null}</div></div>`}</section>`
 }
 
 // у списку людей завдання виглядів підписуємо першою літерою: П1, С1, К1
