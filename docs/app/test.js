@@ -9,6 +9,7 @@ import { TASKS } from './tasks.js'
 
 const q = new URLSearchParams(location.search)
 const small = () => innerWidth < 900
+const finger = () => matchMedia('(pointer: coarse)').matches
 const upTo = (n) => `до ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'хвилини' : 'хвилин'}`
 const some = (n) => n === 1 ? 'одне завдання' : n < 5 ? `${n} завдання` : `${n} завдань`
 
@@ -21,13 +22,15 @@ export function Intro({ run, onStart }) {
   const [bad, setBad] = useState(false)
   const input = useRef()
   const start = () => { if (!name.trim()) { setBad(true); input.current?.focus(); return } onStart(name.trim().slice(0, 40)) }
-  const tight = small() && !run.phone && !run.fits
+  const [, look] = useState(0)
+  useEffect(() => { const again = () => look(innerWidth); addEventListener('resize', again); return () => removeEventListener('resize', again) }, [])
+  const tight = small() && !run.phone && !run.fits, phone = tight && finger()
   return html`<div class="paper"><section class="leaf">
     <h1>Допоможіть перевірити новий кабінет для продавців</h1>
     <p>Це прототип студентської команди Voltage. Гроші, імена й магазин тут вигадані, а RozetkaPay цією сторінкою не керує.</p>
     <p>Буде ${some(run.count)}, ${run.count > 1 ? 'разом ' : ''}${upTo(run.time)}. Перевіряємо ми кабінет, а не вас, тому неправильних дій немає.</p>
     <p>Ми записуємо, куди ви натискаєте, скільки часу це займає і ваші відповіді на питання. Те, що ви вписуєте у форми кабінету, не зберігаємо. Справжніх паролів і карток тут не вводьте.</p>
-    ${tight && html`<div class="heads-up"><p>Ці завдання зроблено для комп’ютера. На телефоні буде тісно, краще відкрийте те саме посилання на комп’ютері${run.key === 's3' ? ' або пройдіть варіант для телефона' : ''}.</p><div class="leaf-acts">${run.key === 's3' && html`<${Go} act=${() => { q.set('s', 4); location.search = q }}>Варіант для телефона<//>`}<${CopyLink}/></div></div>`}
+    ${tight && html`<div class="heads-up"><p>${phone ? `Ці завдання зроблено для комп’ютера. На телефоні буде тісно, краще відкрийте те саме посилання на комп’ютері${run.key === 's3' ? ' або пройдіть варіант для телефона' : ''}.` : 'Вікно зараз вузьке, і кабінету в ньому тісно. Розгорніть його на весь екран.'}</p>${phone && html`<div class="leaf-acts">${run.key === 's3' && html`<${Go} act=${() => { q.set('s', 4); location.search = q }}>Варіант для телефона<//>`}<${CopyLink}/></div>`}</div>`}
     ${q.get('u') ? null : html`<label class=${cls('ask-field', bad && 'bad')}><span>Як вас підписати? Можна вигадане ім’я</span><input ref=${input} type="text" maxlength="40" autocomplete="off" value=${name} onInput=${(e) => { setName(e.currentTarget.value); setBad(false) }} onKeyDown=${(e) => { if (e.key === 'Enter') start() }}/>${bad && html`<em role="alert">Впишіть ім’я або будь-яке слово</em>`}</label>`}
     <div class="leaf-acts"><${Go} act=${start}>${tight ? 'Продовжити тут' : 'Почати'}<//></div>
   </section></div>`
@@ -35,7 +38,7 @@ export function Intro({ run, onStart }) {
 
 function CopyLink() {
   const [on, set] = useState(false)
-  return html`<${Go} kind="line" act=${() => { navigator.clipboard?.writeText(location.href).then(() => set(true), () => {}) }}>${on ? 'Скопійовано' : 'Скопіювати посилання'}<//>`
+  return html`<${Go} kind="line" act=${() => { copyText(location.href); set(true) }}>${on ? 'Скопійовано' : 'Скопіювати посилання'}<//>`
 }
 
 export function TaskCard({ task, i, count, onStart, onFresh }) {
@@ -152,7 +155,7 @@ export function useRun(run) {
   }, [])
 
   const begin = (label) => {
-    track.begin({ u: label, i: Number(q.get('i')) || 1, set: run.key, list: run.tasks.map((t) => t.id), w: innerWidth, h: innerHeight, touch: matchMedia('(pointer: coarse)').matches ? 1 : 0, br: browser(), os: system() })
+    track.begin({ u: label, i: Number(q.get('i')) || 1, set: run.key, list: run.tasks.map((t) => t.id), w: innerWidth, h: innerHeight, touch: finger() ? 1 : 0, br: browser(), os: system() })
     open(0)
   }
   const shown = (t) => { track.start(null); ref.current.shownAt = Date.now(); track.push('card', t.id) }

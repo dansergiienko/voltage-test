@@ -17,6 +17,8 @@ export function people(rows, list, now) {
     p.name = p.info.u || 'Без імені'
     p.round = p.info.i || 1
     p.done = p.events.some((e) => e.e === 'bye')
+    // Коли людина справді щось робила востаннє. Те, що не дійшло одразу, сайт досилає пізніше, і це не означає, що вона знову тут
+    if (p.events.length) p.seen = Math.min(p.seen, p.since + p.events[p.events.length - 1].at - p.events[0].at)
     p.live = !p.done && now - p.seen < 3 * MINUTE
     const by = new Map()
     p.events.forEach((e) => { if (!e.k) return; if (!by.has(e.k)) by.set(e.k, []); by.get(e.k).push(e) })
@@ -25,14 +27,25 @@ export function people(rows, list, now) {
   return [...map.values()].filter((p) => p.events.length)
 }
 
+// Після перезавантаження завдання починається ще раз. Час і помилки обох частин складаємо, бо все це одна людина й одне завдання
+function joined(all) {
+  let more = 0, last = 0, first = true
+  return all.map((e) => {
+    const again = e.e === 'start' && !first
+    if (again) more = last
+    if (e.e === 'start') first = false
+    last = more + e.t
+    return { ...e, t: last, again }
+  })
+}
+
 function attempt(k, all, person) {
-  // сторінку перезавантажили посеред завдання: рахуємо спробу, яка почалась останньою
-  const events = all.slice(Math.max(0, all.findLastIndex((e) => e.e === 'start')))
+  const events = joined(all), more = events.reduce((n, e) => e.again ? e.t : n, 0)
   const start = events.find((e) => e.e === 'start'), task = TASKS[k]
   const answers = events.filter((e) => e.e === 'answer')
   if (!start) return task?.plain ? { k, events, answers, person, plain: true } : null
   const end = events.find((e) => e.e === 'end'), ease = events.find((e) => e.e === 'ease')
-  const time = end ? end.d.time : events[events.length - 1].t
+  const time = end ? end.d.time + more : events[events.length - 1].t
   const played = events.reduce((n, e) => n + (e.e === 'play' && e.d.sec || 0), 0)
   // після успіху люди роздивляються екран, ці кліки помилками не рахуємо
   const faults = events.filter((e) => e.e === 'fault' && e.t <= time + 50)
@@ -40,7 +53,7 @@ function attempt(k, all, person) {
   return {
     k, events, answers, person, time, faults, played,
     r: end ? end.d.r : person.live ? 'now' : 'left',
-    late: !!end?.d.late, note: end?.d.note, read: start.d.read,
+    late: !!end && time > task?.limit * MINUTE, note: end?.d.note, read: start.d.read,
     clicks: events.filter((e) => e.e === 'click' && e.t <= time + 50).length,
     backs: events.filter((e) => (e.e === 'back' || e.e === 'cancel') && e.t <= time + 50).length,
     ease: ease?.d.v || 0, why: ease?.d.why,
@@ -130,5 +143,5 @@ export function clicks(all) {
   all.forEach((p) => p.events.forEach((e) => { if (e.k) rows.push([p.name, e.k, (e.t / 1000).toFixed(1), SAY[e.e] || e.e, e.s, e.x, e.e === 'fault' ? KIND[e.d.kind] : '']) }))
   return sheet(rows)
 }
-export const SAY = { start: 'Початок', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу або гра з поверхнею', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість', again: 'Перезавантажили сторінку', crash: 'Збій сторінки' }
+export const SAY = { start: 'Початок завдання', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу або гра з поверхнею', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість', again: 'Перезавантажили сторінку', crash: 'Збій сторінки' }
 export const device = (p) => [p.info.touch && p.info.w < 900 ? 'телефон' : p.info.touch ? 'планшет' : 'комп’ютер', p.info.os, p.info.br].filter(Boolean).join(', ')

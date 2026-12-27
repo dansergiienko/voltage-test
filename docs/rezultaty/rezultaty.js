@@ -199,6 +199,7 @@ const Mark = ({ t }) => html`<span class=${'res ' + (t.r === 'part' || t.late &&
 // ---- одна людина крок за кроком ----
 
 const PHRASE = {
+  start: () => ['Сторінка перезавантажилась', 'завдання почалось ще раз'],
   screen: (e) => ['Екран', e.x], dialog: (e) => ['', e.x], cancel: (e) => ['Закрили', e.x], toast: (e) => ['Прийшло сповіщення', e.x], click: (e) => ['Клік', e.x || 'картинка'], empty: () => ['Клік по порожньому місцю', ''],
   typed: (e) => ['Вписали', `${e.x}, ${e.d.ok ? 'правильно' : 'не те'}`], search: (e) => ['Шукали', `знайшлось ${e.d.found}`], pick: (e) => ['Вибір', e.x], fault: (e) => [KIND[e.d.kind], e.x + (e.d.why ? `, ${e.d.why}` : '')], back: (e) => ['Повернулись назад з екрана', e.x],
   hide: () => ['Вийшли з вкладки', ''], show: () => ['Повернулись у вкладку', ''], reread: (e) => [e.x || 'Перечитали завдання', ''], play: (e) => ['Гралися з поверхнею', `${e.d.sec} с`], reached: () => ['Успіх', ''], crash: (e) => ['Збій сторінки, наша помилка', e.x], press: (e) => ['Натиснули', `«${e.x}»`], return: () => ['Ще раз глянули в кабінет', ''],
@@ -208,7 +209,7 @@ const PHRASE = {
 function Person({ p, first, onHide, close }) {
   const [k, setK] = useState(first && p.tries.some((t) => t.k === first) ? first : p.tries[0]?.k)
   const t = p.tries.find((x) => x.k === k) || p.tries[0]
-  const steps = useMemo(() => t ? posed(t.events).filter((e) => PHRASE[e.e] && (e.e !== 'play' || e.d.sec)) : [], [t])
+  const steps = useMemo(() => t ? posed(t.events).filter((e) => PHRASE[e.e] && (e.e !== 'play' || e.d.sec) && (e.e !== 'start' || e.again)) : [], [t])
   const [i, setI] = useState(0)
   useEffect(() => setI(0), [k])
   const list = useRef()
