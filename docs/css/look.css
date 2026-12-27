@@ -72,7 +72,7 @@
 .pisok .hint.gone { opacity: 0 }
 
 /* Світанок */
-.svitanok .surface { position: sticky; top: 0; height: 100%; margin-bottom: calc(-1 * var(--view, 100dvh)) }
+.svitanok .surface { position: sticky; top: 0; height: 100%; margin-bottom: calc(-1 * var(--view, 100vh)) }
 .svitanok .screen { padding: 40px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)); animation: none }
 .svitanok .screen.mid { max-width: none }
 .svitanok .screen.tall { display: flex; flex-direction: column }
@@ -297,7 +297,7 @@
 }
 
 /* коли відеокарти нема */
-.pisok .surface.flat { background: #eef0ec url(../img/sand.jpg) center / cover }
+.pisok .surface.flat { background: #eef0ec url(../img/sand.webp) center / cover }
 .pisok .surface.flat ~ .screen .card { box-shadow: 0 10px 34px #0002 }
 .svitanok .surface.flat { background: radial-gradient(130% 90% at 55% 130%, #05331b, #00a046 62%, #d6f4e0 74%, #fff 88%) }
 .svitanok.on-band .surface.flat { background: radial-gradient(60% 150% at 60% 130%, #a8e0bd, #d6f4e0 55%, #fff) }

@@ -23,7 +23,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS events (row INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT, n INTEGER, at INTEGER, k TEXT, t INTEGER, e TEXT, s TEXT, x TEXT, d TEXT, UNIQUE (sid, n));
 `)
 
-const KINDS = new Set(['hello', 'card', 'start', 'screen', 'dialog', 'cancel', 'toast', 'click', 'empty', 'play', 'typed', 'search', 'pick', 'fault', 'back', 'hide', 'show', 'reread', 'reached', 'press', 'return', 'answer', 'end', 'ease', 'bye'])
+const KINDS = new Set(['hello', 'card', 'start', 'screen', 'dialog', 'cancel', 'toast', 'click', 'empty', 'play', 'typed', 'search', 'pick', 'fault', 'back', 'hide', 'show', 'reread', 'reached', 'press', 'return', 'answer', 'end', 'ease', 'bye', 'again', 'crash'])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const MAX_ALL = 400_000 // подій усього
 const MAX_ONE = 8_000 // подій від однієї людини

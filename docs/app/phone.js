@@ -154,8 +154,9 @@ function New() {
   useEffect(() => { if (S.draft?.picked) { f.put({ goods: S.draft.goods, sum: S.draft.sum }); S.draft.picked = false } })
   const sum = toSum(f.v.sum)
   if (!S.draft?.picked) S.draft = { goods: f.v.goods, sum: f.v.sum, parts }
-  const make = () => f.send(() => {
-    S.link = { goods: f.v.goods, sum, parts: parts ? S.parts : 0, state: 'ready' }
+  const make = () => f.send((v) => {
+    const sum = toSum(v.sum)
+    S.link = { goods: v.goods, sum, parts: parts ? S.parts : 0, state: 'ready' }
     S.draft = null
     markSum(sum)
     nav.mark('share', parts, parts ? 'Частини в посиланні дозволено' : 'Посилання без частин')

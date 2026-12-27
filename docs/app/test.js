@@ -9,7 +9,7 @@ import { TASKS } from './tasks.js'
 
 const q = new URLSearchParams(location.search)
 const small = () => innerWidth < 900
-const minutes = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'хвилина' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'хвилини' : 'хвилин'}`
+const upTo = (n) => `до ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'хвилини' : 'хвилин'}`
 const some = (n) => n === 1 ? 'одне завдання' : n < 5 ? `${n} завдання` : `${n} завдань`
 
 // ---- частини тесту ----
@@ -25,9 +25,9 @@ export function Intro({ run, onStart }) {
   return html`<div class="paper"><section class="leaf">
     <h1>Допоможіть перевірити новий кабінет для продавців</h1>
     <p>Це прототип студентської команди Voltage. Гроші, імена й магазин тут вигадані, а RozetkaPay цією сторінкою не керує.</p>
-    <p>Буде ${some(run.count)}, разом до ${minutes(run.time)}. Перевіряємо ми кабінет, а не вас, тому неправильних дій немає.</p>
+    <p>Буде ${some(run.count)}, ${run.count > 1 ? 'разом ' : ''}${upTo(run.time)}. Перевіряємо ми кабінет, а не вас, тому неправильних дій немає.</p>
     <p>Ми записуємо, куди ви натискаєте, скільки часу це займає і ваші відповіді на питання. Те, що ви вписуєте у форми кабінету, не зберігаємо. Справжніх паролів і карток тут не вводьте.</p>
-    ${tight && html`<div class="heads-up"><p>Ці завдання зроблено для комп’ютера. На телефоні буде тісно, краще відкрийте те саме посилання на комп’ютері.</p><${CopyLink}/></div>`}
+    ${tight && html`<div class="heads-up"><p>Ці завдання зроблено для комп’ютера. На телефоні буде тісно, краще відкрийте те саме посилання на комп’ютері${run.key === 's3' ? ' або пройдіть варіант для телефона' : ''}.</p><div class="leaf-acts">${run.key === 's3' && html`<${Go} act=${() => { q.set('s', 4); location.search = q }}>Варіант для телефона<//>`}<${CopyLink}/></div></div>`}
     ${q.get('u') ? null : html`<label class=${cls('ask-field', bad && 'bad')}><span>Як вас підписати? Можна вигадане ім’я</span><input ref=${input} type="text" maxlength="40" autocomplete="off" value=${name} onInput=${(e) => { setName(e.currentTarget.value); setBad(false) }} onKeyDown=${(e) => { if (e.key === 'Enter') start() }}/>${bad && html`<em role="alert">Впишіть ім’я або будь-яке слово</em>`}</label>`}
     <div class="leaf-acts"><${Go} act=${start}>${tight ? 'Продовжити тут' : 'Почати'}<//></div>
   </section></div>`
@@ -38,7 +38,7 @@ function CopyLink() {
   return html`<${Go} kind="line" act=${() => { navigator.clipboard?.writeText(location.href).then(() => set(true), () => {}) }}>${on ? 'Скопійовано' : 'Скопіювати посилання'}<//>`
 }
 
-export function TaskCard({ task, i, count, onStart }) {
+export function TaskCard({ task, i, count, onStart, onFresh }) {
   const top = useRef(), data = task.data || task.facts
   useEffect(() => { top.current?.focus() }, [task])
   return html`<div class="paper"><section class="leaf" key=${task.id}>
@@ -46,7 +46,8 @@ export function TaskCard({ task, i, count, onStart }) {
     <p class="say">${task.day ? task.day + ' ' : ''}${task.text}</p>
     ${data && html`<div class="facts"><h2>Це знадобиться у формах</h2><dl>${data.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>`}
     <p>${data ? 'Завдання і ці дані весь час будуть угорі. ' : 'Завдання весь час буде вгорі. '}${task.auto ? 'Коли все вийде, ми самі це побачимо.' : 'Коли дізнаєтесь відповідь, натисніть «Готово».'}</p>
-    <div class="leaf-acts"><${Go} act=${onStart}>Почати завдання<//></div>
+    ${onFresh && html`<p>Сторінка перезавантажилась, тому це завдання починаємо ще раз. Усе, що було до нього, збереглося.</p>`}
+    <div class="leaf-acts"><${Go} act=${onStart}>Почати завдання<//>${onFresh && html`<${Go} kind="line" act=${onFresh}>Це не я, почати спочатку<//>`}</div>
   </section></div>`
 }
 
@@ -122,21 +123,37 @@ export function After({ task, how, onSend, onBack }) {
   </div></section>`
 }
 
-export const Thanks = () => html`<div class="paper"><section class="leaf"><h1>Дякуємо, це все</h1><p>Відповіді вже в нас. Цю сторінку можна закрити.</p></section></div>`
+export const Thanks = () => html`<div class="paper"><section class="leaf"><h1>Дякуємо, це все</h1><p>Відповіді вже в нас. Цю сторінку можна закрити.</p><div class="leaf-acts"><${Go} kind="line" act=${() => location.reload()}>Почати для іншої людини<//></div></section></div>`
 
 // ---- рушій: веде людину завданнями одне за одним ----
+
+// Де людина зупинилась. Живе, доки відкрита ця вкладка, тому наступна людина почне з чистого
+const PLACE = 'voltage-test-misce'
+export const place = {
+  read() { try { const p = JSON.parse(sessionStorage.getItem(PLACE)); return p?.at === location.search && Date.now() - p.when < 2 * 3600000 && p.list.every((id) => TASKS[id]) ? p : null } catch { return null } },
+  keep(p) { try { sessionStorage.setItem(PLACE, JSON.stringify({ ...p, at: location.search, when: Date.now(), id: track.id, n: track.count() })) } catch { /* без сховища просто почне спочатку */ } },
+  drop() { try { sessionStorage.removeItem(PLACE) } catch { /* нема що прибирати */ } },
+}
 
 export function useRun(run) {
   const [st, setSt] = useState({ mode: 'intro', i: 0 })
   const ref = useRef(st)
   const put = (next) => { ref.current = { ...ref.current, ...next }; setSt(ref.current) }
   const task = run.tasks[st.i]
+  const open = (i) => { // показати завдання: картку або одразу питання
+    const t = run.tasks[i]
+    if (t.plain) { track.start(t.id); put({ mode: 'after', how: 'plain', i }) } else { put({ mode: 'card', i }); shown(t) }
+  }
+  useEffect(() => {
+    if (run.from) { track.resume(run.from.id, run.from.n); open(run.from.i) }
+    const heard = () => { if (ref.current.mode !== 'intro' && ref.current.mode !== 'end') place.keep({ i: ref.current.i, list: run.tasks.map((t) => t.id) }) }
+    track.heard.add(heard)
+    return () => track.heard.delete(heard)
+  }, [])
 
   const begin = (label) => {
     track.begin({ u: label, i: Number(q.get('i')) || 1, set: run.key, list: run.tasks.map((t) => t.id), w: innerWidth, h: innerHeight, touch: matchMedia('(pointer: coarse)').matches ? 1 : 0, br: browser(), os: system() })
-    put({ mode: run.tasks[0].plain ? 'after' : 'card', i: 0 })
-    if (run.tasks[0].plain) track.start(run.tasks[0].id)
-    else shown(run.tasks[0])
+    open(0)
   }
   const shown = (t) => { track.start(null); ref.current.shownAt = Date.now(); track.push('card', t.id) }
   const start = () => {
@@ -185,13 +202,11 @@ export function useRun(run) {
       track.push('ease', '', { v: ease, why: why || undefined })
     }
     const i = c.i + 1
-    if (i >= run.tasks.length) { track.push('bye', ''); track.task = null; return put({ mode: 'end' }) }
-    const next = run.tasks[i]
-    if (next.plain) { track.start(next.id); return put({ mode: 'after', how: 'plain', i }) }
-    put({ mode: 'card', i })
-    shown(next)
+    if (i >= run.tasks.length) { track.push('bye', ''); track.task = null; place.drop(); return put({ mode: 'end' }) }
+    open(i)
   }
-  return { st, task, begin, start, look, finish, back, send }
+  const fresh = run.from && st.i === run.from.i ? () => { place.drop(); location.reload() } : null
+  return { st, task, begin, start, look, finish, back, send, fresh }
 }
 
 const browser = () => { const a = navigator.userAgent; return /Edg\//.test(a) ? 'Edge' : /OPR\//.test(a) ? 'Opera' : /Firefox|FxiOS/.test(a) ? 'Firefox' : /CriOS|Chrome\//.test(a) ? 'Chrome' : /Safari/.test(a) ? 'Safari' : 'інший' }

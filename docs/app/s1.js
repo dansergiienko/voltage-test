@@ -185,7 +185,7 @@ const First = () => html`<${Page} title="Перша оплата на сайті
 
 // ---- бічні розділи ----
 
-export const Table = ({ cols, head, children, plain, tight }) => html`<div class=${'table' + (plain ? ' plain' : '') + (tight ? ' tight' : '')} style=${{ '--cols': cols }}><div class="tr th">${head.map((h) => html`<span>${h}</span>`)}</div>${children}</div>`
+export const Table = ({ cols, head, children, plain, tight }) => html`<div class=${`table n${head.length}${plain ? ' plain' : ''}${tight ? ' tight' : ''}`} style=${{ '--cols': cols, '--n': head.length }}><div class="tr th">${head.map((h) => html`<span>${h}</span>`)}</div>${children}</div>`
 const PAYCOLS = '88px 1.5fr 1fr 88px 1.9fr 1.7fr 1.35fr'
 
 const Payments = () => {

@@ -37,7 +37,7 @@ export function Shell({ children, mainClass = '', bare, under }) {
       ${!bare && html`<button class="tool burger" type="button" aria-label="Меню" aria-expanded=${String(menu)} onClick=${() => setMenu(!menu)}><span></span></button>`}
       <p class="brand-name small">Тестовий кабінет</p>
       ${!bare && html`<p class="shop"><${Icon} n="org"/><span>ФОП Іваненко Оксана</span></p>
-      <button class="who" type="button" data-closed onClick=${shut}><${Icon} n="user"/><span>+38 000 000 00 00</span><b>Власник</b></button>
+      <button class="who" type="button" aria-label="+38 000 000 00 00, власник" data-closed onClick=${shut}><${Icon} n="user"/><span>+38 000 000 00 00</span><b>Власник</b></button>
       <button class=${cls('tool', bell && 'dot')} type="button" aria-label="Сповіщення" data-closed=${bell ? null : ''} onClick=${(e) => bell ? bell() : shut(e)}><${Icon} n="bell"/></button>
       <button class="tool wide" type="button" aria-label="Налаштування" data-closed onClick=${shut}><${Icon} n="gear"/></button>
       <button class="tool wide" type="button" aria-label="Вийти" data-closed onClick=${shut}><${Icon} n="exit"/></button>`}
@@ -45,13 +45,13 @@ export function Shell({ children, mainClass = '', bare, under }) {
     ${menu && html`<div class="shade" onClick=${() => setMenu(false)}></div>`}
     ${!bare && html`<nav class="side" aria-label="Розділи кабінету" data-zone="side">
       <div class="brand"><p class="brand-name">Тестовий кабінет</p>
-        <button class="fold" type="button" aria-label="Згорнути меню" onClick=${() => setFold(!fold)}><${Icon} n="fold"/></button></div>
+        <button class="fold" type="button" aria-label=${fold ? 'Розгорнути меню' : 'Згорнути меню'} onClick=${() => setFold(!fold)}><${Icon} n="fold"/></button></div>
       <ul>${MENU.map(([id, name, icon]) => {
         const live = open.includes(id)
         return html`<li key=${id}><button type="button" aria-current=${now === id ? 'page' : null} data-closed=${live ? null : ''} onClick=${(e) => live ? go(id) : shut(e)}>
           ${icon ? html`<${Icon} n=${icon}/>` : html`<span class="i"></span>`}<span>${name}</span></button></li>`
       })}</ul>
-      <button class="help" type="button" data-closed onClick=${shut}><${Icon} n="help" s=${18}/><span>Про роботу кабінету</span><${Icon} n="out" s=${18}/></button>
+      <button class="help" type="button" aria-label="Про роботу кабінету" data-closed onClick=${shut}><${Icon} n="help" s=${18}/><span>Про роботу кабінету</span><${Icon} n="out" s=${18}/></button>
     </nav>`}
     <main id="main" class=${mainClass} tabindex="-1" data-zone="main">${under}${children}</main>
     <${Toast}/>

@@ -32,6 +32,10 @@ export const track = {
     flush()
   },
 
+  // Телефон інколи сам перезавантажує вкладку. Тоді людина лишається тією самою, події йдуть далі
+  resume(id, from) { track.on = true; track.id = id; n = from + 1; track.push('again', '') },
+  count: () => n,
+
   // k: ключ завдання, наприклад «4» або «pisok-2»
   start(k) { Object.assign(track, { task: k, from: Date.now(), faults: 0, clicks: 0, last: null }) },
 

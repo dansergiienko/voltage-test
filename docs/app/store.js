@@ -23,7 +23,11 @@ export const snap = () => JSON.parse(JSON.stringify(S, (k, v) => k === 'draft' ?
 
 let trail = [] // пройдені екрани, щоб працювала кнопка «Назад» у браузері
 let at = 0
+let turn = 0 // котре завдання, щоб «Назад» не повертала в попереднє
+let left = 0 // коли натиснули «Назад» на першому екрані
 let rules = null // що для цього завдання правильний крок
+const life = Math.random() // після перезавантаження старі записи історії вже не наші
+const here = () => ({ i: at, turn, life })
 
 export const nav = {
   screen: '', arg: null, dialog: null, toast: null,
@@ -38,7 +42,8 @@ export const nav = {
     at = 0
     track.dlg = ''
     Object.assign(nav, { screen, arg, dialog: null, toast: null })
-    history.replaceState({ i: 0 }, '')
+    turn++
+    history[turn === 1 ? 'pushState' : 'replaceState'](here(), '')
     track.screen(screen, titleOf(screen), arg, snap())
     bump()
   },
@@ -49,8 +54,8 @@ export const nav = {
     track.dlg = ''
     if (screen === nav.screen && String(arg) === String(nav.arg)) return bump()
     if (replace) trail[at] = [screen, arg]
-    else { trail = trail.slice(0, at + 1); trail.push([screen, arg]); at++; history.pushState({ i: at }, '') }
-    if (replace) history.replaceState({ i: at }, '')
+    else { trail = trail.slice(0, at + 1); trail.push([screen, arg]); at++; history.pushState(here(), '') }
+    if (replace) history.replaceState(here(), '')
     if (nav.toast && !nav.toast.keep) nav.toast = null
     enter(screen, arg, auto)
   },
@@ -94,11 +99,19 @@ function enter(screen, arg, auto) {
 }
 
 addEventListener('popstate', (e) => {
-  const i = e.state?.i
-  if (i === undefined || !trail[i]) return
+  if (!turn || world.still) return
+  const i = e.state?.life === life && e.state.turn === turn ? e.state.i : -1
   if (nav.dialog) { // спершу закриваємо вікно, екран лишається
     nav.close('кнопка назад у браузері')
-    history.pushState({ i: at }, '')
+    history.pushState(here(), '')
+    return
+  }
+  // На першому екрані «Назад» закрила б сторінку. Раз лишаємось, на другий раз відпускаємо
+  if (!trail[i]) {
+    if (Date.now() - left < 3000) return history.back()
+    left = Date.now()
+    track.push('back', 'Перший екран')
+    history.pushState(here(), '')
     return
   }
   const back = i < at

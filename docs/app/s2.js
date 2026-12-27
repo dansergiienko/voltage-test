@@ -116,7 +116,8 @@ function NewLink() {
   const [parts, setParts] = useState(d.parts ?? true)
   const goods = f.v.goods.trim(), sum = toSum(f.v.sum)
   S.draft = { goods: f.v.goods, sum: f.v.sum, parts }
-  const make = () => f.send(() => {
+  const make = () => f.send((v) => {
+    const goods = v.goods.trim(), sum = toSum(v.sum)
     const share = S.parts && parts ? S.parts : 0
     S.link = { goods, sum, parts: share, state: 'ready' }
     S.draft = null

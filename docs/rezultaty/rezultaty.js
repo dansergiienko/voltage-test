@@ -65,7 +65,7 @@ function Tasks({ all, open, setOpen }) {
   if (!list.length) return html`<p class="blank">Ще ніхто не проходив. Щойно людина відкриє посилання й почне завдання, рядок з’явиться тут сам.</p>`
   return html`<div class="wrap"><table class="grid-t"><thead><tr><th>Завдання</th><th>Людей</th><th>Впорались</th><th>Час</th><th>Помилок на людину</th><th>Легкість, від 1 до 7</th><th>Зрозуміли гроші</th></tr></thead>
     <tbody>${list.map((s) => html`<tr key=${s.k} class=${cls('row', open === s.k && 'on')} onClick=${() => setOpen(open === s.k ? '' : s.k)}><th scope="row"><button type="button" aria-expanded=${String(open === s.k)}>${name(s.k)}</button></th>
-      <${Cell} v=${s.n || ''} sub=${s.now ? `ще ${s.now} проходить` : ''}/>
+      <${Cell} v=${s.n + s.now} sub=${s.now ? `${s.now} проходить зараз` : ''}/>
       <${Cell} v=${s.n ? `${s.good} з ${s.n}` : ''} sub=${s.late ? `ще ${s.late} довше за ліміт` : ''} bad=${s.n && s.good / s.n < .8} title="Мета: 4 з 5"/>
       <${Cell} v=${clock(s.time)} sub=${s.time ? `ліміт ${TASKS[s.k].limit}:00` : ''}/>
       <${Cell} v=${s.n ? num(s.faults) : ''} bad=${s.n && s.faults > 1} title="Мета: не більше однієї"/>
@@ -195,7 +195,7 @@ const Mark = ({ t }) => html`<span class=${'res ' + (t.r === 'part' || t.late &&
 const PHRASE = {
   screen: (e) => ['Екран', e.x], dialog: (e) => ['', e.x], cancel: (e) => ['Закрили', e.x], toast: (e) => ['Прийшло сповіщення', e.x], click: (e) => ['Клік', e.x || 'картинка'], empty: () => ['Клік по порожньому місцю', ''],
   typed: (e) => ['Вписали', `${e.x}, ${e.d.ok ? 'правильно' : 'не те'}`], search: (e) => ['Шукали', `знайшлось ${e.d.found}`], pick: (e) => ['Вибір', e.x], fault: (e) => [KIND[e.d.kind], e.x + (e.d.why ? `, ${e.d.why}` : '')], back: (e) => ['Повернулись назад з екрана', e.x],
-  hide: () => ['Вийшли з вкладки', ''], show: () => ['Повернулись у вкладку', ''], reread: (e) => [e.x || 'Перечитали завдання', ''], play: (e) => ['Гралися з поверхнею', `${e.d.sec} с`], reached: () => ['Успіх', ''], press: (e) => ['Натиснули', `«${e.x}»`], return: () => ['Ще раз глянули в кабінет', ''],
+  hide: () => ['Вийшли з вкладки', ''], show: () => ['Повернулись у вкладку', ''], reread: (e) => [e.x || 'Перечитали завдання', ''], play: (e) => ['Гралися з поверхнею', `${e.d.sec} с`], reached: () => ['Успіх', ''], crash: (e) => ['Збій сторінки, наша помилка', e.x], press: (e) => ['Натиснули', `«${e.x}»`], return: () => ['Ще раз глянули в кабінет', ''],
   answer: (e) => ['Відповідь', `${e.x} ${[].concat(e.d.v).join(', ')}${e.d.ok === 0 ? ', не те' : ''}`], ease: (e) => ['Легкість', `${e.d.v} з 7${e.d.why ? `. ${e.d.why}` : ''}`],
 }
 
@@ -208,7 +208,7 @@ function Person({ p, first, onHide, close }) {
   const list = useRef()
   const now = steps[Math.min(i, steps.length - 1)]
   const walk = (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); const n = Math.max(0, Math.min(steps.length - 1, i + d)); setI(n); list.current.children[n]?.querySelector('button').focus() }
-  return html`<section class="detail"><div class="head"><h2>${p.name}</h2><p>${when(p.since)}, ${device(p)}</p><button type="button" class="flat" onClick=${onHide}>${p.hidden ? 'Рахувати знову' : 'Не рахувати'}</button><button type="button" class="flat" onClick=${close}>Закрити</button></div>
+  return html`<section class="detail"><div class="head"><h2>${p.name}</h2><p>${when(p.since)}, ${device(p)}${p.events.some((e) => e.e === 'again') ? ', сторінка перезавантажувалась' : ''}</p><button type="button" class="flat" onClick=${onHide}>${p.hidden ? 'Рахувати знову' : 'Не рахувати'}</button><button type="button" class="flat" onClick=${close}>Закрити</button></div>
     <div class="tabs-r">${p.tries.map((x) => html`<button type="button" aria-pressed=${String(x === t)} onClick=${() => setK(x.k)}>${name(x.k)}</button>`)}</div>
     ${t && !t.plain && html`<p class="line"><${Mark} t=${t}/> за ${clock(t.time)}, ${plural(t.clicks, 'клік', 'кліки', 'кліків')}, ${plural(t.faults.length, 'помилка', 'помилки', 'помилок')}${t.backs ? `, ${plural(t.backs, 'повернення', 'повернення', 'повернень')} назад` : ''}${t.read ? `, завдання читали ${Math.round(t.read / 1000)} с` : ''}${t.note ? `. ${t.note}` : ''}</p>`}
     ${t?.plain ? html`<ul class="says">${t.answers.map((a) => html`<li>${[].concat(a.d.v).filter(Boolean).join(', ')} <span>${a.x}</span></li>`)}</ul>` : now && html`<div class="cols play"><ol class="steps-r" ref=${list} onKeyDown=${walk}>${steps.map((e, n) => { const [a, b] = PHRASE[e.e](e); return html`<li class=${cls(e.e === 'fault' && 'bad', e.e === 'reached' && 'good', n === i && 'on')}><button type="button" onClick=${() => setI(n)}><span>${clock(e.t)}</span><b>${a}</b> ${b}</button></li>` })}</ol>
@@ -220,7 +220,7 @@ const brief = (k) => { const [d, n] = k.split('-'); return n ? LOOKS3[d][0] + ({
 
 function People({ all, open, setOpen }) {
   if (!all.length) return null
-  return html`<ul class="folk">${[...all].reverse().map((p) => html`<li key=${p.sid} class=${cls(open === p.sid && 'on', p.hidden && 'off')}><button type="button" onClick=${() => setOpen(open === p.sid ? '' : p.sid)}><b>${p.name}</b><span>${p.live ? 'проходить зараз' : when(p.since)}</span><span>${device(p)}</span>
+  return html`<ul class="folk">${[...all].reverse().map((p) => html`<li key=${p.sid} class=${cls(open === p.sid && 'on', p.hidden && 'off')}><button type="button" onClick=${() => setOpen(open === p.sid ? '' : p.sid)}><b>${p.name}</b><span>${p.live ? 'проходить зараз' : when(p.since)}${p.events.some((e) => e.e === 'crash') ? ', збій сторінки' : ''}</span><span>${device(p)}</span>
     <span class="dots">${p.tries.filter((t) => !t.plain).map((t) => html`<i class=${'res ' + (t.r === 'part' || t.late && t.r === 'ok' ? 'half' : t.r)} title=${`${name(t.k)}: ${RESULT[t.r]}`}>${brief(t.k)}</i>`)}</span></button></li>`)}</ul>`
 }
 

@@ -298,7 +298,8 @@ function NewLink() {
     sum: { label: 'Сума, ₴', kind: 'number', place: '0', mask: sumMask, test: (s) => toSum(s) >= 1, empty: 'Впишіть суму', wrong: 'Сума має бути більша за нуль' },
   })
   const goods = f.v.goods.trim(), sum = toSum(f.v.sum)
-  const make = () => f.send(() => {
+  const make = () => f.send((v) => {
+    const goods = v.goods.trim(), sum = toSum(v.sum)
     S.link = { goods, sum, parts: 4, state: 'ready' }
     nav.mark('goods', goods === KIT ? 'набір' : 'інше', goods === KIT ? 'Набір для догляду' : 'Інший товар')
     markSum(sum)

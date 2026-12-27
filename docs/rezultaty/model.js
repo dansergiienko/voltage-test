@@ -25,7 +25,9 @@ export function people(rows, list, now) {
   return [...map.values()].filter((p) => p.events.length)
 }
 
-function attempt(k, events, person) {
+function attempt(k, all, person) {
+  // сторінку перезавантажили посеред завдання: рахуємо спробу, яка почалась останньою
+  const events = all.slice(Math.max(0, all.findLastIndex((e) => e.e === 'start')))
   const start = events.find((e) => e.e === 'start'), task = TASKS[k]
   const answers = events.filter((e) => e.e === 'answer')
   if (!start) return task?.plain ? { k, events, answers, person, plain: true } : null
@@ -112,7 +114,8 @@ export const plural = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a
 
 // ---- файли ----
 
-const cell = (v) => { const s = v === undefined || v === null ? '' : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : /^[=+\-@]/.test(s) ? "'" + s : s }
+// Люди пишуть, що хочуть. Щоб Excel не прийняв їхні слова за формулу, ставимо спереду апостроф
+const cell = (v) => { const s = String(v ?? '').replace(/^(?=[=+\-@\t\r])/, "'"); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s }
 const sheet = (rows) => '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')
 
 export function table(all) {
@@ -127,5 +130,5 @@ export function clicks(all) {
   all.forEach((p) => p.events.forEach((e) => { if (e.k) rows.push([p.name, e.k, (e.t / 1000).toFixed(1), SAY[e.e] || e.e, e.s, e.x, e.e === 'fault' ? KIND[e.d.kind] : '']) }))
   return sheet(rows)
 }
-export const SAY = { start: 'Початок', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу або гра з поверхнею', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість' }
+export const SAY = { start: 'Початок', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу або гра з поверхнею', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість', again: 'Перезавантажили сторінку', crash: 'Збій сторінки' }
 export const device = (p) => [p.info.touch && p.info.w < 900 ? 'телефон' : p.info.touch ? 'планшет' : 'комп’ютер', p.info.os, p.info.br].filter(Boolean).join(', ')

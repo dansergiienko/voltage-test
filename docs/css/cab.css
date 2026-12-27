@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side li .i { color: #bdbdbd }
 .side [aria-current] { border-color: #fff }
 .side [aria-current] .i { color: #fff }
-.help { margin: auto 8px 24px; height: 34px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 14px; line-height: 18px; color: #d2d2d2; white-space: nowrap }
+.help { margin: auto 6px 24px 8px; height: 34px; flex: none; display: flex; align-items: center; gap: 5px; padding: 0 4px 0 8px; font-size: 14px; line-height: 18px; color: #d2d2d2; white-space: nowrap }
 .help span { text-decoration: underline; text-underline-offset: 2px; margin-right: auto }
 .folded { --side: 64px }
 .folded .side .brand-name, .folded .help span, .folded .help .i:last-child { display: none }
@@ -307,6 +307,15 @@ main { grid-area: 2 / 2 / 3 / 3; position: relative; overflow: hidden auto; outl
   .side ul { gap: 4px }
   .toast { top: 68px; right: 16px }
 }
+/* на малому ноутбуці сім колонок платежів тісніші, але суми й стани видно повністю */
+@media (max-width: 1240px) {
+  .table.n7:not(.plain) .tr { grid-template-columns: 84px 1.15fr 78px 66px 1.35fr 1.3fr 1fr; gap: 0 10px; padding: 0 14px; font-size: 14px; line-height: 19px }
+}
+/* на вузькому екрані таблиця їде вбік, а не стискає слова */
+@media (max-width: 900px) {
+  .table:not(.list3) { overflow-x: auto; -webkit-overflow-scrolling: touch }
+  .table:not(.list3) .tr { min-width: calc(var(--n, 6) * 112px) }
+}
 @media (max-width: 760px) {
   :root { --gap: 16px }
   .page { padding-top: 24px }
@@ -343,6 +352,7 @@ button.box { width: 100%; text-align: start }
   .terms .opt { grid-template-columns: 20px 1fr auto; padding: 12px 14px; gap: 2px 12px }
   .terms .opt > :nth-child(3) { grid-area: 1 / 3 } .terms .opt > :nth-child(4) { grid-area: 2 / 2 } .terms .opt > :nth-child(5) { grid-area: 2 / 3; text-align: end }
   .strip-in { flex-wrap: wrap }
+  .lines > div { flex-wrap: wrap; padding: 12px 0; gap: 6px 16px }
 }
 
 /* сценарій 3 */

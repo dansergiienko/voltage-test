@@ -54,10 +54,13 @@ export function closedHint(el, text = 'У прототипі закрито') {
 // Значення живе в самій формі. У запис іде лише назва поля і чи збіглося
 
 export function useForm(fields) {
-  const [v, setV] = useState(() => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.start || ''])))
+  const [v, redraw] = useState(() => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.start || ''])))
   const [bad, setBad] = useState({})
   const box = useRef()
-  const check = (k, value = v[k]) => {
+  // last: що вписано просто зараз. Хто швидко натисне Enter, не чекатиме, доки екран перемалюється
+  const last = useRef(v).current
+  const setV = (more) => redraw({ ...Object.assign(last, more) })
+  const check = (k, value = last[k]) => {
     const f = fields[k]
     if (!f.test) return ''
     if (!String(value).trim()) return f.empty || 'Заповніть це поле'
@@ -66,10 +69,10 @@ export function useForm(fields) {
   const field = (k) => ({
     value: v[k], error: bad[k], name: k, ...fields[k],
     onInput: (value) => {
-      setV((o) => ({ ...o, [k]: value }))
+      setV({ [k]: value })
       if (bad[k]) setBad((o) => ({ ...o, [k]: '' }))
     },
-    onBlur: () => { const value = v[k]; if (value && fields[k].test) track.push('typed', fields[k].label, { ok: check(k) ? 0 : 1 }) },
+    onBlur: () => { const value = last[k]; if (value && fields[k].test) track.push('typed', fields[k].label, { ok: check(k) ? 0 : 1 }) },
   })
   // Перевіряє все разом. Кожне невдале поле це окрема помилка
   const send = (then) => {
@@ -77,13 +80,13 @@ export function useForm(fields) {
     for (const k of Object.keys(fields)) { const e = check(k); if (e) now[k] = e }
     setBad(now)
     const list = Object.keys(now)
-    list.forEach((k) => track.fault('field', fields[k].label, { why: String(v[k]).trim() ? 'не те' : 'порожнє' }))
+    list.forEach((k) => track.fault('field', fields[k].label, { why: String(last[k]).trim() ? 'не те' : 'порожнє' }))
     if (list.length) { setTimeout(() => box.current?.querySelector('[aria-invalid=true]')?.focus()); return false }
-    then(v)
+    then({ ...last })
     return true
   }
   const full = Object.keys(fields).every((k) => !fields[k].test || String(v[k]).trim())
-  const put = (more) => { setV((o) => ({ ...o, ...more })); setBad({}) } // заповнити зі списку
+  const put = (more) => { setV(more); setBad({}) } // заповнити зі списку
   return { v, put, field, send, full, box }
 }
 
