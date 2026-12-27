@@ -4,7 +4,7 @@ import { html, Icon, Btn, Field, Option, Switch, Rows, useForm, uah, shut, copy,
 import { useState, useEffect, useRef } from './lib.js'
 import { S, nav, bump, define, world, SCREENS } from './store.js'
 import { PAYS, payOf, stateOf, tomorrow, waitNote, FILTERS, found, useSearch, REPLY, take, giveBack, BEFORE, mailField, sendReport, begin3, payTitle } from './s3.js'
-import { GOODS, KIT, RATES, sumMask, letter, FAKE } from './s2.js'
+import { GOODS, KIT, RATES, sumMask, toSum, markSum, letter, FAKE } from './s2.js'
 
 const cents = (n) => Math.round(n * 100) / 100
 export const begin4 = { ...begin3, scen: 4, parts: 4, link: null, draft: null, bell: () => S.hold === 'held' ? () => nav.go('ppay', 1077) : () => nav.go('plist') }
@@ -142,7 +142,6 @@ const Links = () => html`<div class="pp"><h1 class="ph">Посилання на 
   <div class="plist" style="margin-top:12px">${S.link && S.link.state !== 'ready' && html`<${Line} name=${S.link.goods} sub=${`№${nb}1085, щойно`} sum=${uah(S.link.sum)} note="Чекаємо на оплату" act=${() => nav.go('psent')}/>`}
   ${LINKS.map(([name, id, at, sum, note, kind]) => html`<${Line} name=${name} sub=${`№${nb}${id}, ${at}`} sum=${uah(sum)} note=${note} kind=${kind}/>`)}</div></div>`
 
-const toSum = (s) => Number(String(s).replace(/\s|\u00a0/g, '').replace(',', '.')) || 0
 
 function New() {
   const d = S.draft || {}
@@ -158,7 +157,7 @@ function New() {
   const make = () => f.send(() => {
     S.link = { goods: f.v.goods, sum, parts: parts ? S.parts : 0, state: 'ready' }
     S.draft = null
-    nav.mark('sum', sum, `Сума ${uah(sum)}`)
+    markSum(sum)
     nav.mark('share', parts, parts ? 'Частини в посиланні дозволено' : 'Посилання без частин')
     nav.go('pready', null, { replace: true })
   })

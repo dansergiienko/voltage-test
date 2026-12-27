@@ -1,6 +1,6 @@
 // Рахує метрики з сирих подій. Правила ті самі, що на сторінці Measuring Usability у Figma
 
-import { TASKS } from '../app/tasks.js'
+import { TASKS, LOOKS3 } from '../app/tasks.js'
 
 export const KIND = { dead: 'Не натискається', closed: 'Закритий розділ', step: 'Зайвий екран', field: 'Форма', choice: 'Вибрали не те' }
 export const RESULT = { ok: 'Впорались', part: 'Наполовину', wrong: 'Не те', quit: 'Не вийшло', left: 'Пішли', now: 'Проходить' }
@@ -31,11 +31,12 @@ function attempt(k, events, person) {
   if (!start) return task?.plain ? { k, events, answers, person, plain: true } : null
   const end = events.find((e) => e.e === 'end'), ease = events.find((e) => e.e === 'ease')
   const time = end ? end.d.time : events[events.length - 1].t
+  const played = events.reduce((n, e) => n + (e.e === 'play' && e.d.sec || 0), 0)
   // після успіху люди роздивляються екран, ці кліки помилками не рахуємо
   const faults = events.filter((e) => e.e === 'fault' && e.t <= time + 50)
   const money = answers.filter((a) => a.d.money)
   return {
-    k, events, answers, person, time, faults,
+    k, events, answers, person, time, faults, played,
     r: end ? end.d.r : person.live ? 'now' : 'left',
     late: !!end?.d.late, note: end?.d.note, read: start.d.read,
     clicks: events.filter((e) => e.e === 'click' && e.t <= time + 50).length,
@@ -72,6 +73,38 @@ export function places(tries) {
   return [...map.values()].sort((a, b) => b.who.size - a.who.size || b.times - a.times)
 }
 
+// Три вигляди поруч: ті самі завдання, різні поверхні
+const VOTE = { pisok: 'З піском', svitanok: 'Зі світлом унизу', krapky: 'З табло з крапок' }
+const tally = (list) => [...list.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map())]
+export function compare(all) {
+  const last = all.flatMap((p) => p.tries.filter((t) => t.k === 'three').flatMap((t) => t.answers))
+  const votes = (k, d) => last.filter((a) => a.d.k === k && a.d.v === VOTE[d]).length
+  const list = Object.entries(LOOKS3).map(([d, name]) => {
+    const tries = all.flatMap((p) => p.tries.filter((t) => t.k.startsWith(d + '-'))), over = tries.filter((t) => !t.plain && t.r !== 'now')
+    const said = (k) => tries.flatMap((t) => t.answers.filter((a) => a.d.k === k).map((a) => ({ v: a.d.v, who: t.person.name })))
+    const money = over.filter((t) => t.money !== undefined)
+    const play = [...over.reduce((m, t) => m.set(t.person.sid, (m.get(t.person.sid) || 0) + t.played), new Map()).values()]
+    const opts = TASKS[d + '-a'].ask[0].opts
+    return {
+      d, name, people: new Set(tries.map((t) => t.person.sid)).size, n: over.length, good: over.filter((t) => t.r === 'ok' && !t.late).length,
+      way: median(over.filter((t) => t.k === d + '-a' && t.r === 'ok').map((t) => t.time)),
+      faults: mean(over.map((t) => t.faults.length)), ease: mean(over.filter((t) => t.ease).map((t) => t.ease)),
+      moneyN: money.length, moneyGood: money.filter((t) => t.money).length,
+      felt: tally(said('felt').map((a) => a.v)).sort((a, b) => opts.indexOf(a[0]) - opts.indexOf(b[0])),
+      playN: play.filter(Boolean).length, play: median(play.filter(Boolean)),
+      daily: votes('daily', d), annoy: votes('annoy', d),
+      words: tally(said('words').flatMap((a) => a.v).map((w) => String(w).trim().toLowerCase()).filter(Boolean)).sort((a, b) => b[1] - a[1]),
+      bother: said('bother'),
+    }
+  })
+  return { list, votes: last.filter((a) => a.d.k === 'daily').length, why: all.flatMap((p) => p.tries.filter((t) => t.k === 'three').flatMap((t) => t.answers.filter((a) => a.d.k === 'why').map((a) => ({ v: a.d.v, who: p.name })))) }
+}
+
+// Загальні питання наприкінці сценаріїв
+export const finals = (all) => Object.entries(TASKS).filter(([k, t]) => t.plain && k !== 'three' && !/-w$/.test(k)).flatMap(([k, t]) => t.ask.map((a) => ({
+  q: a.q, got: all.flatMap((p) => p.tries.filter((x) => x.k === k).flatMap((x) => x.answers.filter((y) => y.d.k === a.k).map((y) => ({ v: y.d.v, who: p.name })))),
+}))).filter((x) => x.got.length)
+
 export const clock = (ms) => ms === null || ms === undefined ? '' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 export const num = (v, d = 1) => v === null || v === undefined ? '' : v.toLocaleString('uk-UA', { maximumFractionDigits: d, minimumFractionDigits: Number.isInteger(v) ? 0 : d })
 export const when = (ms) => new Date(ms).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -94,5 +127,5 @@ export function clicks(all) {
   all.forEach((p) => p.events.forEach((e) => { if (e.k) rows.push([p.name, e.k, (e.t / 1000).toFixed(1), SAY[e.e] || e.e, e.s, e.x, e.e === 'fault' ? KIND[e.d.kind] : '']) }))
   return sheet(rows)
 }
-export const SAY = { start: 'Початок', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість' }
+export const SAY = { start: 'Початок', screen: 'Екран', dialog: 'Вікно', cancel: 'Закрили', toast: 'Сповіщення', click: 'Клік', empty: 'Клік повз', play: 'Клік по тлу або гра з поверхнею', typed: 'Поле', search: 'Пошук', pick: 'Вибір', fault: 'Помилка', back: 'Назад', hide: 'Вийшли з вкладки', show: 'Повернулись у вкладку', reread: 'Перечитали завдання', reached: 'Успіх', press: 'Натиснули', return: 'Повернулись до кабінету', answer: 'Відповідь', end: 'Кінець', ease: 'Легкість' }
 export const device = (p) => [p.info.touch && p.info.w < 900 ? 'телефон' : p.info.touch ? 'планшет' : 'комп’ютер', p.info.os, p.info.br].filter(Boolean).join(', ')

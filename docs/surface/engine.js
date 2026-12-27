@@ -8,6 +8,9 @@
 // stone     картка, яку поверхня обходить: x, y, ширина, висота у px від кута host
 // zone      де ловимо руку, щоб картки поверх поверхні не заважали
 // deaf      рука нічого не робить, поверхня стоїть, доки не зміняться дані
+// still     один нерухомий кадр, без руки. Так екрани показує сторінка результатів
+//
+// played    скільки мілісекунд рука водила по вільній поверхні
 //
 // Без бібліотек. Пісок і табло малюють лише тоді, коли щось рухається, решту часу відеокарта вільна.
 // Хто вимкнув анімацію в системі, бачить нерухомий кадр.
@@ -24,6 +27,7 @@ uniform float uTime, uDt, uFirst, uProgress;
 uniform vec4 uStroke;    // відрізок, який рука пройшла за цей крок
 uniform vec4 uTurn;      // напрямок руки на початку і в кінці відрізка
 uniform float uMoved;    // з якою силою рука натиснула, 0 це без сліду
+uniform float uGreen;    // чи лишає цей слід зелене світло
 uniform float uHand;
 uniform vec2 uLamp;      // рука з великою інерцією
 uniform vec4 uStone;
@@ -45,7 +49,7 @@ float noise(vec2 p) {
 const MAX_PIXELS = 4.6e6
 
 export class Surface {
-  constructor(host, fx, { zone = host, progress = 0, stone = [0, 0, 0, 0] } = {}) {
+  constructor(host, fx, { zone = host, progress = 0, stone = [0, 0, 0, 0], still = false } = {}) {
     this.host = host
     this.fx = fx
     this.zone = zone
@@ -58,6 +62,8 @@ export class Surface {
     this.time = 20
     this.on = 0
     this.fps = 0
+    this.frozen = still
+    this.played = 0
     this.canvas = document.createElement('canvas')
     this.canvas.setAttribute('aria-hidden', 'true')
     host.prepend(this.canvas)
@@ -82,7 +88,14 @@ export class Surface {
     const free = (e) => !e.target.closest?.('.card, button, a')
     const here = (e) => { const r = host.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
     on(zone, 'pointerdown', (e) => { if (!this.deaf && e.pointerType !== 'mouse' && free(e)) { this.tip = null; this.hand = here(e); this.touch() } })
-    on(zone, 'pointermove', (e) => { if (this.deaf || !free(e)) return gone(); this.hand = here(e); this.touch() })
+    on(zone, 'pointermove', (e) => {
+      if (this.deaf || !free(e)) return gone()
+      this.hand = here(e)
+      this.touch()
+      const gap = e.timeStamp - (this.moved || 0)
+      if (gap < 400 && this.hand[1] >= 0 && this.hand[1] <= this.h) this.played += gap
+      this.moved = e.timeStamp
+    })
     const gone = () => { this.hand = null; this.tip = null }
     on(zone, 'pointerleave', gone)
     on(zone, 'pointercancel', gone)
@@ -99,7 +112,7 @@ export class Surface {
     this.start()
   }
 
-  get live() { return !!this.gl && !this.soft && !this.calm.matches }
+  get live() { return !!this.gl && !this.soft && !this.calm.matches && !this.frozen }
 
   // from: 0 починає рух спочатку, а не з того місця, де він зараз
   set({ progress, stone, from, deaf }) {
@@ -305,7 +318,7 @@ export class Surface {
 
   draw(dt) {
     if (!this.gl || this.dead || !this.w) return
-    const strokes = this.live ? this.strokes(dt) : []
+    const strokes = this.live || this.bars ? this.strokes(dt) : []
     const stop = this.timing && this.clock()
     for (const p of this.passes) {
       const to = p.to && this.t[p.to]
@@ -341,6 +354,7 @@ export class Surface {
     u('uStroke', ...(stroke ? stroke.at : [-9999, -9999, -9999, -9999]))
     u('uTurn', ...(stroke ? stroke.dir : [1, 0, 1, 0]))
     u('uMoved', stroke ? stroke.press ?? 1 : 0)
+    u('uGreen', stroke?.green ?? 1)
     u('uHand', this.on)
     u('uLamp', ...(this.lamp || [this.w * 0.62, this.h * 0.45]))
     u('uStone', ...cur.stone)

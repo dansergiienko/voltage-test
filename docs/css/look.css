@@ -1,0 +1,308 @@
+/* Три вигляди кабінету: Пісок, Світанок, Крапки. Екрани ті самі, різниться поверхня і як на ній лежить текст */
+
+/* кабінет до входу: лише шапка */
+.cab.bare { --side: 0px }
+.bare .top { padding-left: 48px }
+.bare .brand-name.small { display: block }
+
+/* місце для поверхні. Її розмір рахує look.js за екраном, який зараз видно */
+.look { touch-action: pan-y }
+.look .surface { position: absolute; inset: 0 0 auto; height: var(--surface, 100%); overflow: hidden; pointer-events: none }
+.look .surface canvas { position: absolute; left: 0; top: 0; display: block }
+.look.on-none .surface { display: none }
+.look .screen { position: relative; min-height: 100%; animation: in .4s both }
+
+/* спільне */
+.look .lead { font-size: 16px; line-height: 24px }
+.look .acts { gap: 12px }
+.look .turned { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; gap: 12px }
+.look .field small { font-size: 16px; line-height: 23px; margin-top: 8px }
+.look .big { font-size: 88px; line-height: 104px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap }
+.look .head { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start }
+.look .head .acts { flex: none }
+.look .work, .look .screen.work { padding: 37px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)) }
+.look .card { background: #fff; border-radius: 12px }
+.look .dia { width: 100% }
+.look .dia span { margin-left: auto; color: var(--press); font-size: 14px; line-height: 20px }
+
+/* перевірки. Пояснення видно лише біля тієї, яка йде зараз */
+.look .check { min-height: 60px; transition: color .4s }
+.look .check .say { display: grid; grid-template-rows: 0fr; opacity: 0; font-size: 14px; line-height: 20px; transition: grid-template-rows .45s, opacity .45s }
+.look .check .say span { overflow: hidden }
+.look .check[data-is=now] .say { grid-template-rows: 1fr; opacity: 1 }
+.look .row { display: grid; gap: 24px }
+.look .checks.row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) }
+.look .checks.row .check { display: block; min-height: 112px }
+.look .checks.row .check b { font-size: 18px; line-height: 24px; margin-top: 14px }
+.look .checks.row .check .say { font-size: 16px; line-height: 22px; margin-top: 4px }
+
+/* подробиці оплати: рядками в картці або стовпчиками в ряд */
+.look .points > div { display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.look .points > div:last-child { border: 0 }
+.look .points dt { flex: none; max-width: 62% }
+.look .points dd { font-weight: 600; text-align: end }
+.look .points.row { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.look .points.row > div { display: block; padding: 0; border: 0 }
+.look .points.row dt { line-height: 22px; max-width: none }
+.look .points.row dd { font-size: 18px; line-height: 26px; margin-top: 4px; text-align: start }
+
+/* Пісок: біла картка на піску. Вільний пісок навколо неї ловить руку, палець тут малює, а не гортає */
+.pisok .yard { position: absolute; inset: 0; touch-action: none }
+.pisok .card { position: relative }
+.pisok.on-full .screen, .pisok.on-wide .screen { padding: var(--gap) }
+.look .card.small { width: min(446px, 100%); padding: 32px 32px 40px }
+.look .card.form { width: min(560px, 100%); padding: 28px 32px 32px }
+.look .card.money { width: min(560px, 100%); padding: 36px 40px 40px }
+.look .card .h1 + .lead { margin-top: 12px }
+.look .card .checks { margin: 20px 0 }
+.look .card.small > .acts { margin-top: 24px }
+.look .card .steps { margin: 16px 0 24px; gap: 12px 20px }
+.look .card .h2 { font-size: 20px; line-height: 27px; margin-bottom: 15px }
+.look .card.form > .acts { margin-top: 32px }
+.look .card.form .points { margin: 16px 0 24px }
+.look .card .entry { display: grid; gap: 24px; justify-items: start; margin-top: 38px }
+.look .card .entry .field { width: 100% }
+.look .card.money .h1 { font-size: 24px; line-height: 32px }
+.look .card.money .lead { font-size: 18px; line-height: 28px }
+.look .card.money .points { margin: 16px 0 0 }
+.look .card.money .acts { margin-top: 24px }
+.look .screen.mid { display: grid; place-items: center }
+/* підказка лежить посеред вільного піску і зникає, щойно людина почала малювати */
+.pisok .hint { position: absolute; left: calc(var(--gap) + 446px + 120px); right: 0; top: 0; height: var(--view, 100%); padding: 0 24px; display: grid; place-items: center; text-align: center; font-size: 20px; line-height: 28px; pointer-events: none; transition: opacity 1.2s }
+.pisok .hint.gone { opacity: 0 }
+
+/* Світанок */
+.svitanok .surface { position: sticky; top: 0; height: 100%; margin-bottom: calc(-1 * var(--view, 100dvh)) }
+.svitanok .screen { padding: 40px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)); animation: none }
+.svitanok .screen.mid { max-width: none }
+.svitanok .screen.tall { display: flex; flex-direction: column }
+/* екран проявляється частинами, бо прозорість на батькові вимкнула б матовість */
+.svitanok .screen > * { animation: in .4s backwards }
+.svitanok .checks.row, .svitanok .points.row, .svitanok .sums3, .svitanok .card {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .42 -.18'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background: var(--grain), rgb(250 254 251 / .66); border-radius: 16px;
+  -webkit-backdrop-filter: blur(35px); backdrop-filter: blur(35px);
+}
+.svitanok .head .h1 { font-size: 40px; line-height: 48px }
+.svitanok .tall .head .h1 { font-size: 28px; line-height: 35px }
+.svitanok .head .lead, .svitanok .tall > .lead { font-size: 18px; line-height: 28px; margin-top: 10px }
+.svitanok .checks.row { margin-top: 40px; padding: 26px 32px }
+.svitanok .big { font-size: clamp(72px, 9.3vw, 150px); line-height: 1.07; margin: 4px 0 2px -5px }
+.svitanok .big + p { margin-bottom: 48px }
+.svitanok .points.row { margin-top: auto; padding: 34px 32px 36px }
+/* на головній світло маленьке і лежить під сумою «Завтра прийде», у виплатах під стовпчиками днів */
+.svitanok.on-band .surface, .svitanok.on-days .surface { position: absolute; inset: var(--y) auto auto var(--x); width: var(--w); height: var(--h); margin: 0; animation: in .8s both }
+.svitanok.on-band .surface { mask: linear-gradient(90deg, #0000 8%, #000 52% 74%, #0000) }
+
+/* Крапки */
+.krapky .surface { background: var(--ink) }
+.krapky .board { position: relative; color: #fff; min-height: var(--board, 392px) }
+.krapky .slot { position: absolute; inset: 22% var(--gap); container-type: inline-size }
+.krapky .below { padding: 36px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)) }
+.krapky .head .lead { margin-top: 8px }
+.krapky .row { margin-top: 40px }
+.krapky .halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 24px; align-items: start }
+.krapky .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px }
+.krapky .entry .btn { margin-top: 28px }
+.krapky .apply .acts { margin-top: 30px }
+.krapky.on-full .screen:has(.halves) .below, .bare .krapky .below { max-width: calc(1480px + 2 * var(--gap)) }
+.bare .krapky { --gap: max(48px, 10.5vw) }
+.krapky .link3 { display: grid; gap: 20px }
+.krapky .last3 { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 190px) max-content; gap: 16px; align-items: start; justify-content: start }
+.krapky .last3 .btn { margin-top: 28px; white-space: nowrap }
+.krapky .screen .board .h2 { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: baseline }
+.krapky .board .link { color: #1fc065 }
+.krapky.on-band .board { max-width: calc(1480px + 2 * var(--gap)); min-height: 268px; padding: 28px var(--gap) 40px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 0 48px }
+.krapky.on-band .slot { position: relative; inset: auto; margin-top: 28px }
+.krapky .aside { grid-area: 1 / 2 / 3 / 3; display: grid; gap: 32px; align-content: center; padding-top: 6px }
+.krapky .aside div { display: grid; grid-template-columns: auto auto; gap: 2px 28px; align-items: baseline }
+.krapky .aside .name { grid-column: 1 / 3; font-size: 16px; line-height: 22px }
+/* слово на табло для тих, хто слухає сторінку, і для пристроїв без відеокарти */
+.krapky .word { position: absolute; left: 0; top: 50%; translate: 0 -50%; font-size: min(155cqw / var(--n, 6), 200px); line-height: 1; font-weight: 700; color: var(--brand); white-space: nowrap }
+.krapky.on-band .word { font-size: min(155cqw / var(--n, 10), 112px) }
+.krapky .surface:not(.flat) ~ .screen .word { opacity: 0; pointer-events: none; font-size: 20px }
+
+/* звичайний день */
+.look .sums3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 0 }
+.look .name { font-size: 14px; line-height: 20px; font-weight: 500 }
+.look .money:not(.card) { font-size: 28px; line-height: 35px; font-weight: 600; margin: 2px 0; white-space: nowrap; transition: opacity .3s }
+.look .money.turn { opacity: 0 }
+.svitanok .money:not(.card) { margin: 4px 0 }
+.pisok .band { padding: var(--gap) }
+.pisok .total { width: min(760px, 100%); padding: 26px 32px 28px }
+.pisok .total .sums3 { margin-top: 19px }
+.svitanok .sums3 { margin-top: 25px }
+.svitanok .sums3 > div { padding: 20px 24px }
+.look .day3 { display: grid; grid-template-columns: minmax(0, 760fr) minmax(0, 404fr); gap: 11px 32px; align-items: start; max-width: 1480px }
+.pisok .day3 { padding: 28px var(--gap) var(--gap); max-width: none; background: #fff }
+.svitanok .day3 { margin-top: 41px }
+.look .day3 .h2 { grid-column: 1 / -1 }
+.look .wait3 { background: var(--peach); border-radius: 12px; padding: 28px }
+.look .wait3.mint { background: var(--mint) }
+.look .wait3 h2 { font-size: 22px; line-height: 28px; font-weight: 600 }
+.look .wait3 p { margin-top: 14px }
+.look .wait3 .btn { margin-top: 14px }
+/* на Піску поверхня не блимає: білий низ стає на місце одразу, а картки проявляються */
+.pisok.on-band .screen, .pisok.on-days .screen { animation: none }
+.pisok.on-band :is(.total, .day3 > *) { animation: in .4s both }
+@media (min-width: 1341px) {
+  .pisok .total { width: min(760px, calc((100% - 32px) * .653)) }
+  .pisok .day3 { grid-template-columns: min(760px, calc((100% - 32px) * .653)) minmax(0, 404px) }
+}
+
+/* список оплат, повний і короткий для головної */
+.look .list3 .tr { grid-template-columns: 88px 1.5fr 1fr .9fr 2fr 1.75fr 1.3fr }
+.look .list3.brief .tr { grid-template-columns: 88px 1.6fr 1fr 1.5fr 1.5fr }
+.look .brief :is(.from, .ship) { display: none }
+.look .list3 .tr > .id { overflow: visible }
+.look .list3 .tr:not(.th) > .id { color: var(--press); font-weight: 600; white-space: nowrap }
+.look .list3 .th > .num { font-weight: 600 }
+.look .list3 .new { animation: fresh3 3.2s ease-out }
+@keyframes fresh3 { 0%, 40% { background: var(--mint) } }
+.look .over-list { margin: 12px 0 18px; min-height: 40px; display: grid; align-items: center }
+
+/* виплати за днями. Стовпчики малює поверхня, тут лише кнопки з підписами */
+.look .days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(660px, 100%); height: 292px }
+.look .days button { display: flex; align-items: flex-end; justify-content: center; height: 100%; border-radius: 8px; font-size: 16px }
+.look .days span { height: 36px; display: grid; align-items: end; white-space: nowrap }
+.look .days [aria-pressed=true] span { font-weight: 600 }
+.look .sum3 { font-size: 48px; line-height: 60px; font-weight: 600; white-space: nowrap; margin: 2px 0 6px }
+.look .when { margin-top: 22px }
+.look .under3 { display: grid; grid-template-columns: minmax(0, 760fr) minmax(0, 404fr); gap: 32px; align-items: stretch; padding: 40px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)) }
+.look .under3 .panel { padding: 24px 32px }
+.look .under3 .rows { margin-top: 8px }
+.look .under3 .rows > div { padding: 12px 0 }
+.look .report3 { padding: 24px 28px; align-content: start; grid-template-rows: auto auto 1fr }
+.look .report3 .btn { align-self: end; margin-top: 14px }
+.pisok.on-days .band { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; padding: 48px var(--gap) 28px; max-width: calc(1480px + 2 * var(--gap)) }
+.pisok.on-days .band .card { width: 400px; flex: none; padding: 26px 32px 28px; margin-bottom: 20px; align-self: flex-start }
+.pisok.on-days .under3 { background: #fff; max-width: none; grid-template-columns: minmax(0, 760px) minmax(0, 404px) }
+.svitanok.on-days .screen { padding-inline: 0; max-width: none }
+.svitanok .top3 { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; padding: 0 var(--gap); max-width: calc(1480px + 2 * var(--gap)) }
+.svitanok .top3 .when { margin-top: 48px }
+.svitanok .days { height: 236px; margin-top: 40px; position: relative }
+/* підписи лежать на матовій смузі, стовпчики заходять за неї */
+.svitanok .days::before { content: ""; position: absolute; inset: auto 0 0; height: 48px; border-radius: 12px; background: rgb(234 247 239 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+.svitanok .days span { height: 48px; align-items: center; position: relative }
+.svitanok.on-days .under3 { padding-top: 60px }
+.krapky.on-days .board { min-height: 356px; display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; padding: 40px var(--gap) 14px; max-width: calc(1480px + 2 * var(--gap)) }
+.krapky.on-days .board .when { margin-top: 48px }
+.krapky .days { height: 302px }
+
+/* посилання */
+.look .panel.link3 { display: grid; gap: 20px }
+
+@media (max-width: 1340px) {
+  .look .day3 { grid-template-columns: minmax(0, 1fr); max-width: 760px }
+  .pisok .day3 { max-width: calc(760px + 2 * var(--gap)) }
+  .look .wait3 { margin-top: 21px }
+}
+/* табло забирає всю ширину, щоб диски лишались великими */
+@media (max-width: 1240px) {
+  .krapky.on-band .board { grid-template: auto auto auto / minmax(0, 1fr) }
+  .krapky.on-band .slot { height: clamp(96px, 15vw, 150px) }
+  .krapky .aside { grid-area: 3 / 1; grid-template-columns: auto auto; justify-content: start; gap: 48px; padding-top: 40px }
+  .krapky .last3 { grid-template-columns: 1fr 1fr }
+  .krapky .last3 .btn { margin-top: 0; justify-self: start }
+  .pisok.on-days .band, .svitanok .top3, .krapky.on-days .board { flex-direction: column; gap: 24px }
+  .pisok.on-days .band .card { margin-bottom: 0 }
+  .svitanok .top3 .when, .krapky.on-days .board .when { margin-top: 20px }
+  .svitanok .days { margin-top: 0 }
+  .look .under3, .pisok.on-days .under3 { grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: calc(760px + 2 * var(--gap)) }
+}
+@media (max-width: 1000px) {
+  .bare .top { padding-left: 16px }
+  .krapky .halves { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 760px) {
+  .look .h1, .svitanok .head .h1, .svitanok .tall .head .h1 { font-size: 26px; line-height: 32px }
+  .svitanok .head .lead { font-size: 16px; line-height: 24px }
+  .bare .krapky { --gap: 16px }
+  .look .work, .look .screen.work { padding: 24px 16px 40px }
+  .pisok.on-full .screen { padding-bottom: 220px }
+  .pisok.on-wide .screen { padding-bottom: 96px }
+  .pisok.on-full .screen.mid { padding-bottom: 96px }
+  .pisok .hint { inset: auto 0 0; height: 130px }
+  .look .card.small, .look .card.form { padding: 20px 20px 24px }
+  .look .card.money { padding: 24px 20px }
+  .look .card .checks { margin: 12px 0 }
+  .look .card .steps { gap: 10px 14px }
+  .look .card .steps li:not(.now) span { display: none }
+  .look .check { min-height: 56px }
+  .look .big { font-size: 72px; line-height: 84px }
+  .look .acts .btn, .look .turned .btn { flex: 1 1 auto; white-space: nowrap }
+  .look .turned { flex: 1 }
+  .look .head { flex-direction: column; gap: 16px }
+  .look .head .acts { align-self: stretch }
+  .look .dia { flex-wrap: wrap; gap: 4px 12px }
+  .look .dia span { margin-left: 32px; flex-basis: 100% }
+
+  .look .row, .look .checks.row, .look .points.row { grid-template-columns: 1fr; gap: 0 }
+  .look .checks.row .check { display: flex; min-height: 56px }
+  .look .checks.row .check b { font-size: 16px; line-height: 22px; margin: 0 }
+  .look .checks.row .check .say { font-size: 14px; line-height: 20px; margin: 0 }
+  .svitanok .screen { padding-top: 24px }
+  .svitanok.on-days .screen { padding-inline: 0 }
+  .svitanok .big { margin: 20px 0 8px -3px }
+  .svitanok .row, .svitanok .checks.row, .krapky .row { margin-top: 20px }
+  .svitanok .checks.row { padding: 8px 20px }
+  .svitanok .points.row { margin-top: auto; padding: 8px 20px }
+  .look .points.row > div { display: flex; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .look .points.row > div:last-child { border: 0 }
+  .look .points.row dd { font-size: 16px; line-height: 24px; margin: 0; text-align: end }
+  .krapky .below { padding: 24px 16px 40px }
+  .krapky .entry { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .krapky .entry .btn { margin: 0; justify-self: start }
+
+  .look .sums3 { grid-template-columns: 1fr }
+  .look .sums3 > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline }
+  .look .sums3 .money:not(.card) { grid-area: 1 / 2; font-size: 20px; line-height: 28px; margin: 0 }
+  .svitanok .sums3 > div { padding: 14px 20px }
+  .svitanok.on-band .surface { mask: radial-gradient(48% 56% at 60% 55%, #000 15%, #0000) }
+  .pisok .total { padding: 20px }
+  .pisok.on-band .band { padding: 24px 16px }
+  .krapky.on-band .board { padding: 16px }
+  .krapky.on-band .slot { height: 96px; margin: 16px 0 }
+  .krapky .aside { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 16px; padding-top: 0 }
+  .krapky .aside div { display: block }
+  .krapky .aside .name { font-size: 14px; line-height: 20px }
+  .krapky .aside .money:not(.card) { font-size: 20px; line-height: 26px; margin: 0 }
+  .pisok .day3 { padding: 20px 16px 40px }
+  .svitanok .day3 { margin-top: 24px }
+
+  /* у вузькому списку кожна оплата в два рядки: хто і скільки, номер і коли */
+  .look .list3 .th { display: none }
+  .look .list3 .tr, .look .list3.brief .tr { grid-template-columns: 1fr auto; gap: 0 12px; padding: 12px 16px; border-top: 1px solid var(--line) }
+  .look .list3 .th + .tr { border: 0 }
+  .look .list3 .who3 { grid-area: 1 / 1 } .look .list3 .num { grid-area: 1 / 2; text-align: end }
+  .look .list3 .tr:not(.th) > .id { grid-area: 2 / 1; font-size: 14px } .look .list3 .at { grid-area: 2 / 2; text-align: end; font-size: 14px }
+  .look .list3 .from { display: none }
+  .look .list3 .st { grid-area: 3 / 1; margin-top: 6px } .look .list3 .ship { grid-area: 3 / 2; font-size: 14px; text-align: end; align-self: center; margin-top: 6px }
+  .look .brief :is(.st, .ship) { display: none }
+
+  .pisok.on-days .band { padding: 24px 16px 14px }
+  .pisok.on-days .band .card { width: 100%; padding: 20px }
+  .look .sum3 { font-size: 40px; line-height: 50px }
+  .look .days { height: 210px }
+  .look .days button { font-size: 13px }
+  .look .under3, .pisok.on-days .under3 { padding: 20px 16px 40px }
+  .look .under3 .panel { padding: 20px }
+  .krapky.on-days .board { padding: 24px 16px 10px }
+  .krapky .last3 { grid-template-columns: 1fr 1fr }
+}
+
+/* старий браузер без матовості: смуга просто щільніша */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .svitanok .checks.row, .svitanok .points.row, .svitanok .sums3, .svitanok .card { background: rgb(250 254 251 / .88) }
+}
+
+/* коли відеокарти нема */
+.pisok .surface.flat { background: #eef0ec url(../img/sand.jpg) center / cover }
+.pisok .surface.flat ~ .screen .card { box-shadow: 0 10px 34px #0002 }
+.svitanok .surface.flat { background: radial-gradient(130% 90% at 55% 130%, #05331b, #00a046 62%, #d6f4e0 74%, #fff 88%) }
+.svitanok.on-band .surface.flat { background: radial-gradient(60% 150% at 60% 130%, #a8e0bd, #d6f4e0 55%, #fff) }
+.svitanok.on-days .surface.flat { background: none }
+.krapky .surface.flat { background: var(--ink) }
+/* без поверхні стовпчики малює сама сторінка */
+.look .surface.flat ~ .screen .days button { background: linear-gradient(var(--brand), var(--brand)) bottom 40px center / 70% calc((100% - 60px) * var(--part, .5)) no-repeat }
+.look .surface.flat ~ .screen .days [aria-pressed=false] { background-image: linear-gradient(#9fd9b6, #9fd9b6) }

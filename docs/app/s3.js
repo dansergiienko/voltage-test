@@ -199,7 +199,7 @@ define({
   giveback: { title: 'Вікно «Повернути гроші Ігорю»', view: GiveBack },
   payout18: { title: 'Виплата 18 січня', menu: 'payouts', view: () => html`<${Payout} n=${18}/>` },
   payout19: { title: 'Виплата 19 січня', menu: 'payouts', view: () => html`<${Payout} n=${19}/>` },
-  payouts: { title: 'Виплати і звіти', menu: 'payouts', view: Payouts },
+  payouts3: { title: 'Виплати і звіти', menu: 'payouts', view: Payouts },
   report: { title: 'Звіт за грудень', menu: 'payouts', view: Report },
   mailreport: { title: 'Вікно «Звіт бухгалтеру»', view: MailReport },
   monthoff: { title: 'Вікно «Вимкнути щомісячний звіт»', view: MonthOff },

@@ -3,17 +3,17 @@
 
 import { html, render, useState, useEffect, useLayoutEffect, useMemo, useRef } from '../app/lib.js'
 import { ENDPOINT } from '../app/config.js'
-import { TASKS, SETS, FREE } from '../app/tasks.js'
+import { TASKS, SETS, FREE, LOOKS3 } from '../app/tasks.js'
 import { SCREENS, pose } from '../app/store.js'
 import { Cabinet } from '../app/cabinet.js'
-import { people as build, summary, places, KIND, RESULT, clock, num, when, plural, table, clicks, device } from './model.js'
+import { people as build, summary, places, compare, finals, KIND, RESULT, clock, num, when, plural, table, clicks, device } from './model.js'
 
 const HOST = ENDPOINT.replace(/\/e$/, '')
 const SITE = new URL('../', location.href).href.split('#')[0]
 const cls = (...a) => a.filter(Boolean).join(' ')
 const name = (k) => TASKS[k] ? (TASKS[k].plain ? TASKS[k].name : `${/^\d+$/.test(k) ? k + '. ' : ''}${TASKS[k].name}`) : k
 const order = Object.keys(TASKS)
-const screenName = (s, a) => { const t = SCREENS[s]?.title; return typeof t === 'function' ? t(a) : t || s }
+const screenName = (s, a) => { const t = SCREENS[s]?.short || SCREENS[s]?.title; return typeof t === 'function' ? t(a) : t || s }
 
 // ---- ключ і дані ----
 
@@ -73,6 +73,32 @@ function Tasks({ all, open, setOpen }) {
       ${['3', '4', '6', '8', '11'].includes(s.k) || s.moneyN ? html`<${Cell} v=${s.moneyN ? `${s.moneyGood} з ${s.moneyN}` : ''} bad=${s.moneyN && s.moneyGood / s.moneyN < .8} title="Мета: 4 з 5"/>` : html`<td></td>`}</tr>`)}</tbody></table></div>`
 }
 
+// ---- три вигляди поруч ----
+
+const Quotes = ({ list }) => list.length ? html`<ul class="quotes">${list.map((g) => html`<li>${g.v} <span>${g.who}</span></li>`)}</ul>` : html`<span class="none">поки нема</span>`
+function Looks({ all }) {
+  const { list, votes, why } = compare(all)
+  if (!list.some((x) => x.people)) return null
+  const row = (name, fn, note) => html`<tr><th scope="row">${name}${note && html`<span>${note}</span>`}</th>${list.map((x) => x.people ? fn(x) : html`<td><span class="none">поки нема</span></td>`)}</tr>`
+  const some = (v) => v ? html`<b>${v}</b>` : html`<span class="none">поки нема</span>`
+  return html`<section class="block"><h2>Три вигляди поруч</h2><div class="wrap"><table class="grid-t looks"><thead><tr><th></th>${list.map((x) => html`<th>${x.name}</th>`)}</tr></thead><tbody>
+    ${row('Людей', (x) => html`<td><b>${x.people}</b></td>`)}
+    ${row('Впорались із завданнями', (x) => html`<${Cell} v=${x.n ? `${x.good} з ${x.n}` : ''} bad=${x.n && x.good / x.n < .8} title="Мета: 4 з 5"/>`)}
+    ${row('Від входу до першої оплати', (x) => html`<td>${some(clock(x.way))}</td>`, 'з них 18 секунд триває перевірка')}
+    ${row('Помилок на завдання', (x) => html`<${Cell} v=${x.n ? num(x.faults) : ''} bad=${x.n && x.faults > 1} title="Мета: не більше однієї"/>`)}
+    ${row('Легкість, від 1 до 7', (x) => html`<${Cell} v=${x.ease ? num(x.ease) : ''} bad=${x.ease && x.ease < 5.5} title="Мета: 5,5 або вище"/>`)}
+    ${row('Правильно назвали свої гроші', (x) => html`<${Cell} v=${x.moneyN ? `${x.moneyGood} з ${x.moneyN}` : ''} bad=${x.moneyN && x.moneyGood / x.moneyN < .8} title="Мета: 4 з 5"/>`)}
+    ${row('Скільки, здалося, тривала перевірка', (x) => html`<td>${x.felt.length ? x.felt.map(([v, n]) => html`<p>${v}, <b>${n}</b></p>`) : some('')}</td>`, 'насправді 18 секунд')}
+    ${row('Гралися з поверхнею', (x) => html`<td>${x.playN ? html`<b>${x.playN} з ${x.people}</b><span>${num(x.play, 0)} с, медіана</span>` : html`<b>0 з ${x.people}</b>`}</td>`)}
+    ${row('Хотіли\u00a0б бачити щодня', (x) => html`<td>${some(votes && `${x.daily} з ${votes}`)}</td>`)}
+    ${row('Дратував\u00a0би за місяць', (x) => html`<td>${some(votes && `${x.annoy} з ${votes}`)}</td>`)}
+    ${row('Трьома словами', (x) => html`<td>${x.words.length ? html`<p>${x.words.map(([w, n]) => n > 1 ? `${w} (${n})` : w).join(', ')}</p>` : some('')}</td>`)}
+    ${row('Що заважало', (x) => html`<td><${Quotes} list=${x.bother}/></td>`)}</tbody></table></div>
+    ${why.length > 0 && html`<h3 style="margin-top:24px">Чому обрали саме так</h3><ul class="says">${why.map((g) => html`<li>${g.v} <span>${g.who}</span></li>`)}</ul>`}</section>`
+}
+
+const Finals = ({ all }) => finals(all).map(({ q, got }) => html`<section class="block"><h2>${q}</h2><ul class="says boxed">${got.map((g) => html`<li>${g.v} <span>${g.who}</span></li>`)}</ul></section>`)
+
 // ---- екран з точками, куди клацали ----
 
 // Шукаємо той самий елемент: спершу за місцем на сторінці, потім за написом
@@ -92,7 +118,7 @@ function Screen({ at, dots, wide }) {
   const box = useRef(), inner = useRef()
   const [k, setK] = useState(.4)
   const [spots, setSpots] = useState([])
-  const phone = SCREENS[at.s]?.frame
+  const phone = SCREENS[at.s]?.frame?.own
   const w = phone ? 406 : 1512, h = phone ? 860 : 785
   pose(at.st, at.s, at.a ?? null, at.g)
   useLayoutEffect(() => {
@@ -132,8 +158,9 @@ function ClickMap({ tries }) {
     const m = new Map()
     tries.forEach((t) => posed(t.events).forEach((e) => {
       if (!['click', 'empty'].includes(e.e) || !e.at || e.t > t.time + 50) return
-      const id = [e.at.s, e.at.a ?? '', e.at.g || ''].join('|')
-      if (!m.has(id)) m.set(id, { id, at: e.at, list: [] })
+      const phase = SCREENS[e.at.s]?.phase?.(e.at.st) || ''
+      const id = [e.at.s, e.at.a ?? '', e.at.g || '', phase].join('|')
+      if (!m.has(id)) m.set(id, { id, phase, at: e.at, list: [] })
       const one = m.get(id); one.list.push({ ...e, who: t.person.name }); one.at = e.at
     }))
     return [...m.values()].sort((a, b) => b.list.length - a.list.length)
@@ -141,7 +168,7 @@ function ClickMap({ tries }) {
   const [pick, setPick] = useState('')
   const now = maps.find((m) => m.id === pick) || maps[0]
   if (!now) return null
-  return html`<section class="part"><h3>Куди клацали</h3><div class="tabs-r">${maps.map((m) => html`<button type="button" aria-pressed=${String(m === now)} onClick=${() => setPick(m.id)}>${m.at.g ? screenName(m.at.g) : screenName(m.at.s, m.at.a)} <span>${m.list.length}</span></button>`)}</div>
+  return html`<section class="part"><h3>Куди клацали</h3><div class="tabs-r">${maps.map((m) => html`<button type="button" aria-pressed=${String(m === now)} onClick=${() => setPick(m.id)}>${m.at.g ? screenName(m.at.g) : screenName(m.at.s, m.at.a)}${m.phase ? ', ' + m.phase : ''} <span>${m.list.length}</span></button>`)}</div>
     <${Screen} key=${now.id} at=${now.at} dots=${now.list}/><p class="legend"><i class="spot"></i>клік <i class="spot bad"></i>хибний клік</p></section>`
 }
 
@@ -168,14 +195,14 @@ const Mark = ({ t }) => html`<span class=${'res ' + (t.r === 'part' || t.late &&
 const PHRASE = {
   screen: (e) => ['Екран', e.x], dialog: (e) => ['', e.x], cancel: (e) => ['Закрили', e.x], toast: (e) => ['Прийшло сповіщення', e.x], click: (e) => ['Клік', e.x || 'картинка'], empty: () => ['Клік по порожньому місцю', ''],
   typed: (e) => ['Вписали', `${e.x}, ${e.d.ok ? 'правильно' : 'не те'}`], search: (e) => ['Шукали', `знайшлось ${e.d.found}`], pick: (e) => ['Вибір', e.x], fault: (e) => [KIND[e.d.kind], e.x + (e.d.why ? `, ${e.d.why}` : '')], back: (e) => ['Повернулись назад з екрана', e.x],
-  hide: () => ['Вийшли з вкладки', ''], show: () => ['Повернулись у вкладку', ''], reread: () => ['Перечитали завдання', ''], reached: () => ['Успіх', ''], press: (e) => ['Натиснули', `«${e.x}»`], return: () => ['Ще раз глянули в кабінет', ''],
+  hide: () => ['Вийшли з вкладки', ''], show: () => ['Повернулись у вкладку', ''], reread: (e) => [e.x || 'Перечитали завдання', ''], play: (e) => ['Гралися з поверхнею', `${e.d.sec} с`], reached: () => ['Успіх', ''], press: (e) => ['Натиснули', `«${e.x}»`], return: () => ['Ще раз глянули в кабінет', ''],
   answer: (e) => ['Відповідь', `${e.x} ${[].concat(e.d.v).join(', ')}${e.d.ok === 0 ? ', не те' : ''}`], ease: (e) => ['Легкість', `${e.d.v} з 7${e.d.why ? `. ${e.d.why}` : ''}`],
 }
 
 function Person({ p, first, onHide, close }) {
   const [k, setK] = useState(first && p.tries.some((t) => t.k === first) ? first : p.tries[0]?.k)
   const t = p.tries.find((x) => x.k === k) || p.tries[0]
-  const steps = useMemo(() => t ? posed(t.events).filter((e) => PHRASE[e.e]) : [], [t])
+  const steps = useMemo(() => t ? posed(t.events).filter((e) => PHRASE[e.e] && (e.e !== 'play' || e.d.sec)) : [], [t])
   const [i, setI] = useState(0)
   useEffect(() => setI(0), [k])
   const list = useRef()
@@ -188,10 +215,13 @@ function Person({ p, first, onHide, close }) {
       <div class="stick">${now.at?.s ? html`<${Screen} at=${now.at} dots=${now.d.f ? [now] : []} wide/>` : null}</div></div>`}</section>`
 }
 
+// у списку людей завдання виглядів підписуємо першою літерою: П1, С1, К1
+const brief = (k) => { const [d, n] = k.split('-'); return n ? LOOKS3[d][0] + ({ a: 'а', b: 'б' }[n] || n) : k }
+
 function People({ all, open, setOpen }) {
   if (!all.length) return null
   return html`<ul class="folk">${[...all].reverse().map((p) => html`<li key=${p.sid} class=${cls(open === p.sid && 'on', p.hidden && 'off')}><button type="button" onClick=${() => setOpen(open === p.sid ? '' : p.sid)}><b>${p.name}</b><span>${p.live ? 'проходить зараз' : when(p.since)}</span><span>${device(p)}</span>
-    <span class="dots">${p.tries.filter((t) => !t.plain).map((t) => html`<i class=${'res ' + (t.r === 'part' || t.late && t.r === 'ok' ? 'half' : t.r)} title=${`${name(t.k)}: ${RESULT[t.r]}`}>${t.k.replace(/^\D+-/, '')}</i>`)}</span></button></li>`)}</ul>`
+    <span class="dots">${p.tries.filter((t) => !t.plain).map((t) => html`<i class=${'res ' + (t.r === 'part' || t.late && t.r === 'ok' ? 'half' : t.r)} title=${`${name(t.k)}: ${RESULT[t.r]}`}>${brief(t.k)}</i>`)}</span></button></li>`)}</ul>`
 }
 
 // ---- посилання ----
@@ -249,6 +279,8 @@ function App() {
     <${Tasks} all=${count} open=${task} setOpen=${setTask}/>
     ${task && html`<${Detail} key=${task} k=${task} all=${count} go=${go}/>`}
     ${count.length > 0 && html`<${How}/>`}
+    <${Looks} all=${count}/>
+    <${Finals} all=${count}/>
     ${shown.length > 0 && html`<section class="block"><h2>Люди</h2><${People} all=${shown} open=${who} setOpen=${(sid) => { setFirst(''); setWho(sid) }}/>
       ${hidden > 0 && html`<p class="hint-r">${plural(hidden, 'людину', 'людини', 'людей')} не рахуємо. <${Wipe} act=${wipe}/></p>`}</section>`}
     <div ref=${box}>${person && html`<${Person} key=${person.sid + first} p=${person} first=${first} onHide=${() => hide(person)} close=${() => setWho('')}/>`}</div>

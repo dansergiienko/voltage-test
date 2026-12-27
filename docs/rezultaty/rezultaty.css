@@ -30,6 +30,17 @@ select { font: inherit; font-size: 15px; color: inherit; background: #fff; borde
 .grid-t .none { color: var(--ink-soft) }
 .grid-t .low { background-color: var(--peach) }
 
+/* три вигляди поруч */
+.looks { table-layout: fixed; min-width: 760px }
+.looks thead th { font-size: 17px; font-weight: 600 }
+.looks tbody tr { cursor: default }
+.looks tbody th { padding: 14px 14px 14px 0; vertical-align: top; font-weight: 500 }
+.looks tbody th span { display: block; font-size: 14px; line-height: 19px; font-weight: 400 }
+.looks td { vertical-align: top; padding: 12px 14px }
+.looks td p { line-height: 23px } .looks td p b { display: inline; font-size: inherit }
+.quotes { display: grid; gap: 6px } .quotes li { overflow-wrap: anywhere } .grid-t .quotes span { color: var(--ink-soft) }
+.says.boxed li { background: var(--soft) }
+
 .detail { background: var(--soft); border-radius: 16px; padding: 28px; margin-top: 24px; scroll-margin-top: 16px }
 .task-text { max-width: 860px; margin-top: 6px }
 .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; margin-top: 8px; align-items: start }

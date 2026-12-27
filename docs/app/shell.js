@@ -18,10 +18,11 @@ export function useStore() {
 
 const shut = (e) => closedHint(e.currentTarget)
 
-export function Shell({ children, mainClass = '' }) {
+// bare: лише шапка, без меню. Такий кабінет до входу. under: те, що лежить під екраном
+export function Shell({ children, mainClass = '', bare, under }) {
   const [fold, setFold] = useState(false)
   const [menu, setMenu] = useState(false)
-  const now = SCREENS[nav.screen]?.menu
+  const at = SCREENS[nav.screen]?.menu, now = typeof at === 'function' ? at() : at
   const open = S.open || ['home']
   const go = (id) => { setMenu(false); nav.go(id) }
   useEffect(() => {
@@ -31,18 +32,18 @@ export function Shell({ children, mainClass = '' }) {
     return () => document.removeEventListener('keydown', key)
   }, [menu])
   const bell = S.bell?.()
-  return html`<div class=${cls('cab', fold && 'folded', menu && 'menu')}>
+  return html`<div class=${cls('cab', fold && 'folded', menu && 'menu', bare && 'bare')}>
     <header class="top" data-zone="top">
-      <button class="tool burger" type="button" aria-label="Меню" aria-expanded=${String(menu)} onClick=${() => setMenu(!menu)}><span></span></button>
+      ${!bare && html`<button class="tool burger" type="button" aria-label="Меню" aria-expanded=${String(menu)} onClick=${() => setMenu(!menu)}><span></span></button>`}
       <p class="brand-name small">Тестовий кабінет</p>
-      <p class="shop"><${Icon} n="org"/><span>ФОП Іваненко Оксана</span></p>
+      ${!bare && html`<p class="shop"><${Icon} n="org"/><span>ФОП Іваненко Оксана</span></p>
       <button class="who" type="button" data-closed onClick=${shut}><${Icon} n="user"/><span>+38 000 000 00 00</span><b>Власник</b></button>
       <button class=${cls('tool', bell && 'dot')} type="button" aria-label="Сповіщення" data-closed=${bell ? null : ''} onClick=${(e) => bell ? bell() : shut(e)}><${Icon} n="bell"/></button>
       <button class="tool wide" type="button" aria-label="Налаштування" data-closed onClick=${shut}><${Icon} n="gear"/></button>
-      <button class="tool wide" type="button" aria-label="Вийти" data-closed onClick=${shut}><${Icon} n="exit"/></button>
+      <button class="tool wide" type="button" aria-label="Вийти" data-closed onClick=${shut}><${Icon} n="exit"/></button>`}
     </header>
     ${menu && html`<div class="shade" onClick=${() => setMenu(false)}></div>`}
-    <nav class="side" aria-label="Розділи кабінету" data-zone="side">
+    ${!bare && html`<nav class="side" aria-label="Розділи кабінету" data-zone="side">
       <div class="brand"><p class="brand-name">Тестовий кабінет</p>
         <button class="fold" type="button" aria-label="Згорнути меню" onClick=${() => setFold(!fold)}><${Icon} n="fold"/></button></div>
       <ul>${MENU.map(([id, name, icon]) => {
@@ -51,8 +52,8 @@ export function Shell({ children, mainClass = '' }) {
           ${icon ? html`<${Icon} n=${icon}/>` : html`<span class="i"></span>`}<span>${name}</span></button></li>`
       })}</ul>
       <button class="help" type="button" data-closed onClick=${shut}><${Icon} n="help" s=${18}/><span>Про роботу кабінету</span><${Icon} n="out" s=${18}/></button>
-    </nav>
-    <main id="main" class=${mainClass} tabindex="-1" data-zone="main">${children}</main>
+    </nav>`}
+    <main id="main" class=${mainClass} tabindex="-1" data-zone="main">${under}${children}</main>
     <${Toast}/>
   </div>`
 }

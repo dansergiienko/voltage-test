@@ -47,7 +47,7 @@ export const track = {
 
   screen(id, title, arg, state) {
     track.at = id
-    track.push('screen', title, { a: arg ?? undefined, st: JSON.parse(JSON.stringify(state)) })
+    track.push('screen', title, { a: arg ?? undefined, st: state })
   },
 
   fault(kind, what, d) {

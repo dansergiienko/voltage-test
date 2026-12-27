@@ -16,6 +16,11 @@ export const SCREENS = {}
 export const define = (list) => Object.assign(SCREENS, list)
 export const titleOf = (id) => { const t = SCREENS[id]?.title; return typeof t === 'function' ? t(nav.arg) : t || id }
 
+// Знімок кабінету для запису. Слів, які людина вписала сама, тут немає:
+// свій товар стає «Інший товар», а своя сума нулем
+export const known = { goods: [], sums: [] }
+export const snap = () => JSON.parse(JSON.stringify(S, (k, v) => k === 'draft' ? undefined : k === 'goods' && !known.goods.includes(v) ? 'Інший товар' : k === 'sum' && !known.sums.includes(v) ? 0 : v))
+
 let trail = [] // пройдені екрани, щоб працювала кнопка «Назад» у браузері
 let at = 0
 let rules = null // що для цього завдання правильний крок
@@ -34,12 +39,12 @@ export const nav = {
     track.dlg = ''
     Object.assign(nav, { screen, arg, dialog: null, toast: null })
     history.replaceState({ i: 0 }, '')
-    track.screen(screen, titleOf(screen), arg, S)
+    track.screen(screen, titleOf(screen), arg, snap())
     bump()
   },
 
   go(screen, arg = null, { replace = false, auto = false } = {}) {
-    if (SCREENS[screen]?.to) screen = SCREENS[screen].to()
+    if (SCREENS[screen]?.to) [screen, arg = arg] = [].concat(SCREENS[screen].to())
     nav.dialog = null
     track.dlg = ''
     if (screen === nav.screen && String(arg) === String(nav.arg)) return bump()
@@ -71,7 +76,7 @@ export const nav = {
 
   // Людина щось вибрала. Якщо завдання просить іншого, це помилка вибору
   mark(key, value, label) {
-    track.push('pick', label, { k: key, v: value, st: JSON.parse(JSON.stringify(S)) })
+    track.push('pick', label, { k: key, v: value, st: snap() })
     if (rules?.want && key in rules.want && rules.want[key] !== value) track.fault('choice', label)
   },
 
@@ -82,7 +87,7 @@ const right = (screen, arg) => rules.ok.includes(screen) || rules.ok.includes(`$
 
 function enter(screen, arg, auto) {
   Object.assign(nav, { screen, arg })
-  track.screen(screen, titleOf(screen), arg, S)
+  track.screen(screen, titleOf(screen), arg, snap())
   if (rules && !auto && !right(screen, arg)) track.fault('step', titleOf(screen))
   document.querySelector('#main')?.scrollTo(0, 0)
   bump()
@@ -112,7 +117,8 @@ export const world = {
     world.timers.set(name, setTimeout(() => { world.timers.delete(name); fn() }, ms))
   },
   stop(name) { clearTimeout(world.timers.get(name)); world.timers.delete(name) },
-  clear() { world.timers.forEach(clearTimeout); world.timers.clear() },
+  clear() { world.timers.forEach(clearTimeout); world.timers.clear(); world.last?.() },
+  last: null, // що ще дописати, коли завдання скінчилось
 }
 
 // Показати екран таким, яким його бачила людина. Для сторінки результатів

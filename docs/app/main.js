@@ -21,11 +21,12 @@ const q = new URLSearchParams(location.search)
 // Що саме відкрили. Повертає null, якщо в адресі нічого не вказано
 function readAddress() {
   const pick = (key, sets, single) => {
-    const list = single || sets.flatMap((s) => SETS[s].tasks)
+    // загальне питання наприкінці ставимо один раз, навіть коли сценаріїв кілька
+    const all = single || sets.flatMap((s) => SETS[s].tasks), list = all.filter((id, i) => id !== 'trust' || all.lastIndexOf(id) === i)
     const tasks = list.map((id) => TASKS[id]).filter(Boolean)
     if (!tasks.length) return null
     const work = tasks.filter((t) => !t.plain)
-    return { key, sets, tasks, count: work.length, time: work.reduce((n, t) => n + t.limit, 0), phone: work.every((t) => t.phone), name: sets.map((s) => SETS[s].name).join(', ') }
+    return { key, sets, tasks, count: work.length, time: work.reduce((n, t) => n + t.limit, 0), phone: work.every((t) => t.phone), fits: work.every((t) => t.fits), name: sets.map((s) => SETS[s].name).join(', ') }
   }
   if (q.get('z')) return pick('z' + q.get('z'), [], q.get('z').split(','))
   if (q.get('s')) { const s = [...q.get('s')].map((d) => 's' + d).filter((k) => SETS[k]); return s.length ? pick('s' + q.get('s'), s) : null }
@@ -59,11 +60,11 @@ function Test({ run }) {
     ${st.mode === 'after' && html`<${After} key=${task.id} task=${task} how=${st.how} onSend=${t.send} onBack=${st.how === 'auto' ? null : t.back}/>`}</div>`
 }
 
-function Free({ name, start, phone }) {
+function Free({ name, start, phone, data }) {
   useStore()
   const again = () => { const [state, screen, arg] = start(); nav.start(state, screen, arg) }
   if (!nav.screen) again()
-  return html`<div class=${cls('room', phone && 'phone')}><${FreeStrip} name=${name} onAgain=${again}/><${Stage}><${Cabinet}/><//></div>`
+  return html`<div class=${cls('room', phone && 'phone')}><${FreeStrip} name=${name} data=${data} onAgain=${again}/><${Stage}><${Cabinet}/><//></div>`
 }
 
 // Без завдання в адресі: людина вибирає, що їй сказали пройти

@@ -102,9 +102,10 @@ export function Field({ label, value, error, onInput, onBlur, onKey, onFocus, hi
   const write = (e) => {
     const t = e.currentTarget
     if (!mask) return onInput(t.value)
-    const before = digits(t.value.slice(0, t.selectionStart)).length
+    const before = digits(t.value.slice(0, t.selectionStart)).length, last = t.selectionStart >= t.value.length
     const next = mask(t.value)
     t.value = next
+    if (last) { t.setSelectionRange(next.length, next.length); return onInput(next) }
     let i = 0
     for (let k = 0; i < next.length && k < before; i++) if (/\d/.test(next[i])) k++
     t.setSelectionRange(i, i)
@@ -207,4 +208,8 @@ export function BuyerPhone({ goods, sum, parts }) {
     <p class="pay thing">Оплатити ${uah(sum)}</p></div>`
 }
 
-export const copy = (text) => { try { navigator.clipboard?.writeText(text).catch(() => {}) } catch { /* скопіювати не вийшло, для тесту це не важливо */ } }
+export const copy = (text) => {
+  // у вбудованих браузерах Instagram і Telegram новий спосіб часто закрито, тому є запасний
+  const old = () => { const t = Object.assign(document.createElement('textarea'), { value: text }); t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy') } catch { /* не вийшло, текст лишається на екрані */ } t.remove() }
+  try { navigator.clipboard ? navigator.clipboard.writeText(text).catch(old) : old() } catch { old() }
+}

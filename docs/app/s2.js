@@ -2,7 +2,7 @@
 
 import { html, Icon, Btn, Link, Ticks, Rows, State, Tag, Field, Switch, Dialog, Kit, BuyerPhone, useForm, uah, shut, copy, cls, nb } from './ui.js'
 import { useState, useRef, useEffect } from './lib.js'
-import { S, nav, bump, define, world } from './store.js'
+import { S, nav, bump, define, world, known } from './store.js'
 import { Table } from './s1.js'
 
 export const RATES = { 2: 1.7, 3: 2.7, 4: 3.4, 6: 4.8, 10: 10 }
@@ -10,6 +10,10 @@ const CARD = 1.3
 export const KIT = 'Набір для догляду за обличчям'
 export const GOODS = [[KIT, 2400], ['Сироватка нічна', 980], ['Набір міні засобів', 640], ['Крем для рук, 3 шт', 720]]
 export const OF = { [KIT]: 'набору для догляду за обличчям', 'Сироватка нічна': 'нічної сироватки', 'Набір міні засобів': 'набору міні засобів', 'Крем для рук, 3 шт': 'крему для рук, 3 шт' }
+known.goods.push(...GOODS.map(([n]) => n))
+known.sums.push(...GOODS.map(([, sum]) => sum))
+// у запис іде лише сума зі списку товарів, своя лишається в людини
+export const markSum = (sum) => { const ok = known.sums.includes(sum); nav.mark('sum', ok ? sum : 0, ok ? `Сума ${uah(sum)}` : 'Інша сума') }
 export const pays = (n) => `${n} ${n < 5 ? 'платежі' : 'платежів'}`
 export const percent = (r) => String(r).replace('.', ',') + '%'
 const cents = (n) => Math.round(n * 100) / 100
@@ -70,10 +74,10 @@ const PartsOff = () => html`<${Dialog} title="Вимкнути оплату ча
 
 // ---- 2.4 Нове посилання ----
 
-const toSum = (s) => Number(String(s).replace(/\s|\u00a0/g, '').replace(',', '.')) || 0
 export const sumMask = (s) => { const [a, b] = s.replace(/[^\d,.]/g, '').replace('.', ',').split(','); return a.slice(0, 6).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (b !== undefined ? ',' + b.slice(0, 2) : '') }
 
 // Поле, у якому можна вибрати товар зі списку або вписати свій
+export const toSum = (s) => Number(String(s).replace(/\s|\u00a0/g, '').replace(',', '.')) || 0
 export function GoodsField({ field, onPick }) {
   const [open, setOpen] = useState(false)
   const box = useRef()
@@ -117,7 +121,7 @@ function NewLink() {
     S.link = { goods, sum, parts: share, state: 'ready' }
     S.draft = null
     nav.mark('goods', goods === KIT ? 'набір' : 'інше', goods === KIT ? 'Набір для догляду' : 'Інший товар')
-    nav.mark('sum', sum, `Сума ${uah(sum)}`)
+    markSum(sum)
     nav.mark('share', share > 0, share ? 'Частини в посиланні дозволено' : 'Посилання без частин')
     world.stop('paid')
     nav.go('ready', null, { replace: true })

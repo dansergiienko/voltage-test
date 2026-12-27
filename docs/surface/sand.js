@@ -3,6 +3,7 @@
 //   const s = new Sand(host, { zone: main })
 //   s.set({ stone: [48, 48, 446, 492], rings: 120 })   // кілька кіл навколо картки, далі чистий пісок
 //   s.set({ stone, rings: Infinity })                  // кола на весь екран
+//   s.set({ stone, rings: 70, bars: { x, base, tall, wide, pick } })   // виплати за днями, смуга на день
 //
 // Слід іде за рукою з однією сталою швидкістю, повертає плавно і обходить картку.
 // Коли ніхто не веде, на екрані не рухається нічого.
@@ -29,6 +30,7 @@ const fx = {
   shared: `
 uniform float uGap;      // відстань між борознами
 uniform float uRings;    // докуди борозни вже лежать навколо картки
+uniform float uBars;     // 1: на піску смуги за днями
 const float N = ${LINES}.;
 float card(vec2 P) { vec2 c = uStone.xy + uStone.zw * .5, q = abs(P - c) - uStone.zw * .5 + 12.; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 12.; }
 float groove(float x) { return .36 - pow(.5 + .5 * cos(6.2831853 * x / uGap), 1.3); }
@@ -67,12 +69,12 @@ void main() {
       }
       float side = d.x * (P.y - p.y) - d.y * (P.x - p.x) + shake;
       s.x = mix(s.x, groove(side), (1. - smoothstep(hw - 4., hw + 3., abs(side))) * uMoved);
-      s.y = max(s.y, (1. - smoothstep(hw - 2., hw + 14., abs(side))) * uMoved);
+      s.y = max(s.y, (1. - smoothstep(hw - 2., hw + mix(14., 7., uBars), abs(side))) * uMoved * uGreen);
     } else {
       // валик піску там, де слід почався або спинився
       bool front = abs(fb) < abs(fa);
       vec2 q = P - (front ? b : a), d = front ? d1 : d0;
-      s.y = max(s.y, uMoved * (1. - smoothstep(0., 11., abs(dot(q, d)) + shake)) * (1. - smoothstep(hw - 2., hw + 14., abs(dot(q, vec2(-d.y, d.x))))));
+      s.y = max(s.y, uGreen * uMoved * (1. - smoothstep(0., 11., abs(dot(q, d)) + shake)) * (1. - smoothstep(hw - 2., hw + 14., abs(dot(q, vec2(-d.y, d.x))))));
     }
   }
   o = vec4(s, 0., 1.);
@@ -88,7 +90,7 @@ void main() {
   float cut = ring * (1. - s.y) + s.x * b.z;
   float h = b.y + 3.5 * (cut + s.y * (1. - s.y) * 1.3);
   // зелене світло лежить там, де пісок уже розрівняно
-  o = vec4(h, max(there * smoothstep(-60., 420., r), smoothstep(.1, 1., s.y) * .42), max(-cut, 0.), 1.);
+  o = vec4(h, max(there * smoothstep(-60., 420., r), smoothstep(.1, 1., s.y) * mix(.42, .95, uBars)), max(-cut, 0.), 1.);
 }` },
 
     {
@@ -130,24 +132,67 @@ export class Sand extends Surface {
   constructor(host, opts) { super(host, fx, opts) }
 
   // rings  на скільки px кола розійшлися від картки, 0 це зовсім чистий пісок
+  // bars   смуги за днями: x центри, base низ, tall висоти, wide ширина смуги, pick вибраний день.
+  //        Вибрану смугу прокреслюємо ще раз, знизу вгору, і вона лишається зеленою
   // fresh  новий екран: пісок знову рівний
   // onDraw викликається, коли людина вперше помітно провела по піску
-  set({ rings, fresh, onDraw, ...rest }) {
+  set({ rings, bars, fresh, onDraw, ...rest }) {
     if (rings !== undefined) this.rings = Math.min(rings, 1e4)
     if (onDraw) this.onDraw = onDraw
+    const key = bars && JSON.stringify([bars.x, bars.base, bars.tall, bars.wide, bars.pick])
+    const redo = !!bars && (fresh || key !== this.barsKey)
+    const turn = redo && !fresh && this.bars && bars.pick !== this.bars.pick
+    this.bars = bars || null
+    this.barsKey = key || ''
     super.set(fresh ? { ...rest, from: 0 } : rest)
-    if (!fresh || !this.gl || !this.w) return
+    if (!(fresh || redo) || !this.gl || !this.w) return
     this.head = null
     this.drawn = 0
     this.clear(this.t.marks)
+    if (redo) { this.lines = null; this.ran = turn ? 0 : Infinity }
+    this.touch()
     this.draw(0.016)
   }
 
-  gap() { return this.w < 700 ? 18 : 24 }
+  gap() { return this.bars ? this.bars.wide / LINES : this.w < 700 ? 18 : 24 }
 
-  restless() { return !!this.head && this.head.v > 0 }
+  restless() { return this.bars ? this.ran < this.bars.tall[this.bars.pick] : !!this.head && this.head.v > 0 }
+
+  // після зміни розміру полотно порожнє, смуги кладемо ще раз
+  sized() { if (this.bars) { this.clear(this.t.marks); this.lines = null; this.ran = Infinity } }
+
+  // одна смуга: рівна лінія знизу вгору, кінці м'які
+  bar(i, from, to, green) {
+    const { x, base, tall } = this.bars, h = tall[i], out = []
+    const ends = [0, 4, 8, 12, 16, h - 18, h - 13, h - 9, h - 4, h].filter((v, k, all) => v >= 0 && (!k || v > all[k - 1]))
+    const cuts = to >= h ? ends.filter((v) => v > from) : [to]
+    let s = from
+    for (const e of cuts) {
+      if (e <= s) continue
+      out.push({ at: [x[i], base - s, x[i], base - e], dir: [0, -1, 0, -1], press: Math.max(0, Math.min(1, e / 16, (h - s) / 18)), green })
+      s = e
+    }
+    return out
+  }
+
+  rake(dt) {
+    const { tall, pick } = this.bars, out = []
+    if (!this.lines) {
+      tall.forEach((_, i) => out.push(...this.bar(i, 0, Infinity, 0)))
+      this.lines = true
+      this.done = 0
+    }
+    if (!this.live) this.ran = Infinity
+    if (this.done < tall[pick]) {
+      this.ran += dt * 420
+      const till = this.ran >= tall[pick] ? Infinity : Math.floor(this.ran / 7) * 7
+      if (till > this.done) { out.push(...this.bar(pick, this.done, till, 1)); this.done = Math.min(till, tall[pick]) }
+    }
+    return out
+  }
 
   strokes(dt) {
+    if (this.bars) return this.rake(dt)
     const out = []
     this.follow(dt)
     if (!this.head) return out
@@ -250,5 +295,6 @@ export class Sand extends Surface {
   extra(u) {
     u('uGap', this.gap())
     u('uRings', this.rings ? this.rings : -100)
+    u('uBars', this.bars ? 1 : 0)
   }
 }

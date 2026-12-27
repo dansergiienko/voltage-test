@@ -4,7 +4,7 @@
 import { html, useState, useEffect, useRef } from './lib.js'
 import { S, nav, SCREENS, world, bump } from './store.js'
 import { track } from './track.js'
-import { cls } from './ui.js'
+import { cls, copy as copyText } from './ui.js'
 import { TASKS } from './tasks.js'
 
 const q = new URLSearchParams(location.search)
@@ -21,7 +21,7 @@ export function Intro({ run, onStart }) {
   const [bad, setBad] = useState(false)
   const input = useRef()
   const start = () => { if (!name.trim()) { setBad(true); input.current?.focus(); return } onStart(name.trim().slice(0, 40)) }
-  const tight = small() && !run.phone
+  const tight = small() && !run.phone && !run.fits
   return html`<div class="paper"><section class="leaf">
     <h1>Допоможіть перевірити новий кабінет для продавців</h1>
     <p>Це прототип студентської команди Voltage. Гроші, імена й магазин тут вигадані, а RozetkaPay цією сторінкою не керує.</p>
@@ -39,32 +39,41 @@ function CopyLink() {
 }
 
 export function TaskCard({ task, i, count, onStart }) {
-  const top = useRef()
+  const top = useRef(), data = task.data || task.facts
   useEffect(() => { top.current?.focus() }, [task])
   return html`<div class="paper"><section class="leaf" key=${task.id}>
     <h1 tabindex="-1" ref=${top}>${count > 1 ? `Завдання ${i + 1} з ${count}` : 'Завдання'}</h1>
     <p class="say">${task.day ? task.day + ' ' : ''}${task.text}</p>
-    ${task.data && html`<div class="facts"><h2>Це знадобиться у формах</h2><dl>${task.data.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>`}
-    <p>${task.data ? 'Завдання і ці дані весь час будуть угорі. ' : 'Завдання весь час буде вгорі. '}${task.auto ? 'Коли все вийде, ми самі це побачимо.' : 'Коли дізнаєтесь відповідь, натисніть «Готово».'}</p>
+    ${data && html`<div class="facts"><h2>Це знадобиться у формах</h2><dl>${data.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>`}
+    <p>${data ? 'Завдання і ці дані весь час будуть угорі. ' : 'Завдання весь час буде вгорі. '}${task.auto ? 'Коли все вийде, ми самі це побачимо.' : 'Коли дізнаєтесь відповідь, натисніть «Готово».'}</p>
     <div class="leaf-acts"><${Go} act=${onStart}>Почати завдання<//></div>
   </section></div>`
 }
 
+// Довгі номери люди в житті копіюють, тут теж можна
+function Value({ v, copy }) {
+  const [on, set] = useState(false)
+  if (!copy) return html`<dd>${v}</dd>`
+  const act = () => { copyText(v); set(true); track.push('reread', 'Скопіювали дані'); setTimeout(() => set(false), 1800) }
+  return html`<dd>${v} <button type="button" class="copy-it" onClick=${act}>${on ? 'Скопійовано' : 'Скопіювати'}</button></dd>`
+}
+const Data = ({ list, now }) => list?.length ? html`<dl class=${now ? 'now-data' : ''}>${list.map(([k, v, copy]) => html`<div key=${k}><dt>${k}</dt><${Value} v=${v} copy=${copy}/></div>`)}</dl>` : null
+// те, чого просить форма, яка зараз відкрита
+const needed = () => { const d = SCREENS[nav.dialog?.id || nav.screen]?.data; return typeof d === 'function' ? d() : d }
+
 export function Strip({ task, onDone, onQuit, ready }) {
   const [open, setOpen] = useState(false)
-  const now = nav.dialog?.id || nav.screen
-  const extra = SCREENS[now]?.data
-  const data = [...(task.data || []), ...(extra || [])]
+  const later = task.now?.()
   useEffect(() => { if (open) track.push('reread', '') }, [open])
   return html`<section class=${cls('strip', open && 'open')} aria-label="Завдання">
     <button type="button" class="fold-task" aria-expanded=${String(open)} onClick=${() => setOpen(!open)}>${open ? 'Згорнути' : 'Завдання'}</button>
-    <div class="words"><p>${task.day ? task.day + ' ' : ''}${task.text}</p>
-      ${data.length > 0 && html`<dl>${data.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`}</div>
+    <div class="words"><p>${later || `${task.day ? task.day + ' ' : ''}${task.text}`}</p><${Data} list=${task.data}/></div>
+    <${Data} now list=${needed()}/>
     <div class="strip-acts"><${Go} kind="bare" act=${onQuit}>Не виходить<//><${Go} kind=${ready ? 'glow' : ''} act=${onDone}>Готово<//></div>
   </section>`
 }
 
-export const FreeStrip = ({ name, onAgain }) => html`<section class="strip free" aria-label="Прототип"><div class="words"><p><b>${name}.</b> Вільний перегляд, нічого не записуємо.</p></div><div class="strip-acts"><${Go} kind="bare" act=${onAgain}>Спочатку<//></div></section>`
+export const FreeStrip = ({ name, data, onAgain }) => html`<section class="strip free" aria-label="Прототип"><div class="words"><p><b>${name}.</b> Вільний перегляд, нічого не записуємо.</p><${Data} list=${[...(data || []), ...(needed() || [])]}/></div><div class="strip-acts"><${Go} kind="bare" act=${onAgain}>Спочатку<//></div></section>`
 
 // ---- питання після завдання ----
 
@@ -101,7 +110,7 @@ export function After({ task, how, onSend, onBack }) {
     if (Object.keys(miss).length) return setTimeout(() => box.current?.querySelector('.bad')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
     onSend({ answers: list.map((a) => [a, v[a.k]]).filter(([a, x]) => !empty(a, x) && x !== undefined && x !== ''), ease, why: why.trim() })
   }
-  const title = task.plain ? task.name : how === 'auto' ? 'Готово, вийшло' : how === 'quit' ? 'Нічого страшного' : 'Кілька питань'
+  const title = task.plain ? task.title || task.name : how === 'auto' ? 'Готово, вийшло' : how === 'quit' ? 'Нічого страшного' : 'Кілька питань'
   return html`<section class=${cls('after', task.plain && 'alone')} role="dialog" aria-label=${title} ref=${box}><div class="after-in">
     <h1 tabindex="-1">${title}</h1>
     ${how === 'quit' && html`<p>Це теж допомагає, бо показує, де кабінет незрозумілий.</p>`}

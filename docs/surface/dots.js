@@ -99,12 +99,28 @@ export class Board extends Surface {
     this.lay(enter || (turn ? 'turn' : 'keep'))
   }
 
+  // Стовпчики за днями. slots: де на табло стоїть кожен стовпчик, base: його низ, tall: висота, усе в px.
+  // Вибраний день складено з усіх дисків, решту через один
+  chart({ slots, base, tall, pick, box, enter }) {
+    const turn = this.line && pick !== this.line.pick
+    this.line = { text: '', like: '', box, panel: true, pick, days: { slots, base, tall } }
+    this.lay(enter || (turn ? 'turn' : 'keep'))
+  }
+
   font() { return getComputedStyle(this.host).fontFamily }
 
   // Диски помітні, але літери з них не розсипаються. Коли для великого набору
   // диски вийшли б дрібні, беремо малий.
   // Перший стовпець слова стає рівно на лівий край box, щоб табло трималося сітки сторінки
   grid() {
+    if (this.line?.days) {
+      // у кожному дні вісім дисків і два порожні стовпці, перший стовпчик стає рівно на свій день
+      const { slots, base } = this.line.days, p = Math.max(5, (slots[1] - slots[0]) / 10)
+      this.abc = BIG
+      this.at = [Math.floor((slots[0] - 4 * p) / p), Math.floor(base / p)]
+      this.from = [slots[0] - 4 * p - this.at[0] * p, base - this.at[1] * p]
+      return [Math.max(1, Math.floor((this.w - this.from[0]) / p)), Math.max(1, Math.floor((this.h - this.from[1]) / p)), p]
+    }
     const { like, text, box: [x, y, w, h] } = this.line || { like: 'Банк є', text: '', box: [0, 0, this.w, this.h] }
     const step = (set) => Math.min(h / set.high, ...[like, text].flat().map((t) => w / Math.max(1, width(set, t, this.font()))))
     this.abc = step(BIG) < 13 ? SMALL : BIG
@@ -124,7 +140,7 @@ export class Board extends Surface {
   lay(how) {
     if (!this.gl || !this.w || !this.line) return
     const g = this.grid()
-    const key = JSON.stringify([g, this.at, this.from, this.line.text, this.line.panel])
+    const key = JSON.stringify([g, this.at, this.from, this.line.text, this.line.panel, this.line.days, this.line.pick])
     if (how === 'keep' && key === this.key && this.t.word && !this.t.dots?.stale) return
     this.key = key
     if (!this.t.dots || g.some((v, i) => Math.abs(v - this.cells[i]) > 0.01)) {
@@ -170,7 +186,17 @@ export class Board extends Surface {
     const { text, box, panel } = this.line
     const out = new Uint8Array(cols * rows * 2)
     let [x, y] = this.at
-    if (panel) {
+    const { days, pick } = this.line
+    if (days) {
+      const [bx, by, bw, bh] = box, left = Math.ceil((bx - this.from[0]) / p), right = Math.floor((bx + bw - this.from[0]) / p) - 1, high = Math.ceil((by - this.from[1]) / p), low = Math.floor((by + bh - this.from[1]) / p) - 1
+      for (let r = 0, i = 1; r < rows; r++) for (let c = 0; c < cols; c++, i += 2) if (c < left || c > right || r < high || r > low) out[i] = 255
+      days.tall.forEach((tall, n) => {
+        for (let r = 0; r < Math.max(1, Math.round(tall / p)); r++) for (let c = 0; c < 8; c++) {
+          const X = x + n * 10 + c, Y = y - 1 - r
+          if (X >= 0 && X < cols && Y >= 0 && Y < rows && (n === pick || (c + r) % 2 === 0)) out[(Y * cols + X) * 2] = 255
+        }
+      })
+    } else if (panel) {
       const right = x + Math.floor(box[2] / p), low = y + this.abc.high + 1
       for (let r = 0, i = 1; r < rows; r++) for (let c = 0; c < cols; c++, i += 2) if (c < x - 1 || c > right || r < y - 1 || r > low) out[i] = 255
     }
