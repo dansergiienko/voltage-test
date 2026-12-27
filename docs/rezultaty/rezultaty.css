@@ -1,0 +1,105 @@
+/* Сторінка результатів */
+body { overflow: auto; background: #fff }
+.page-r { max-width: 1440px; margin: 0 auto; padding: 36px 32px 80px }
+.page-r h1 { font-size: 30px; line-height: 38px; font-weight: 600 }
+.page-r h2 { font-size: 22px; line-height: 30px; font-weight: 600 }
+.page-r h3 { font-size: 17px; line-height: 24px; font-weight: 600 }
+.top-r, .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px }
+.top-r > div { margin-right: auto }
+.head h2 { margin-right: auto } .head h2 + p { margin-right: auto }
+.head > h2:first-child:has(+ p) { margin-right: 0 }
+.flat { font-weight: 600; color: var(--press); padding: 8px 0; font-size: 15px; line-height: 22px }
+.flat:hover { text-decoration: underline; text-underline-offset: 3px }
+.pick-r { display: flex; align-items: center; gap: 8px; font-size: 15px }
+select { font: inherit; font-size: 15px; color: inherit; background: #fff; border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; max-width: 100% }
+.blank { background: var(--soft); border-radius: 12px; padding: 28px; margin: 28px 0; font-size: 17px; line-height: 25px }
+.block { margin-top: 56px }
+
+.wrap { overflow-x: auto; margin-top: 28px }
+.grid-t { width: 100%; border-collapse: collapse; text-align: start; min-width: 860px }
+.grid-t thead th { font-size: 14px; line-height: 20px; font-weight: 500; text-align: start; padding: 0 14px 10px 14px; vertical-align: bottom }
+.grid-t tbody tr { border-top: 1px solid var(--line); cursor: pointer }
+.grid-t tbody tr:last-child { border-bottom: 1px solid var(--line) }
+.grid-t tbody tr:hover, .grid-t .on { background: #fafafa }
+.grid-t tbody th { text-align: start; padding: 0 14px 0 0; font-weight: 600 }
+.grid-t tbody th button { font-weight: 600; padding: 16px 0 16px 14px; width: 100% }
+.grid-t td { padding: 10px 14px; vertical-align: middle; border-left: 4px solid #fff; border-right: 4px solid #fff; background-clip: padding-box }
+.grid-t tr:hover td, .grid-t .on td { border-color: #fafafa }
+.grid-t td b { display: block; font-size: 19px; line-height: 26px; font-weight: 600 }
+.grid-t td span { display: block; font-size: 14px; line-height: 19px }
+.grid-t .none { color: var(--ink-soft) }
+.grid-t .low { background-color: var(--peach) }
+
+.detail { background: var(--soft); border-radius: 16px; padding: 28px; margin-top: 24px; scroll-margin-top: 16px }
+.task-text { max-width: 860px; margin-top: 6px }
+.cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; margin-top: 8px; align-items: start }
+.part { margin-top: 24px }
+.faults { margin-top: 10px; display: grid; gap: 12px }
+.faults li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: end }
+.faults div span { display: block; font-size: 14px; line-height: 20px }
+.faults li > i { grid-area: 2 / 1 / 3 / 3; height: 6px; border-radius: 0 3px 3px 0; background: #c2410c; min-width: 6px }
+.faults li > i.good { background: var(--press) }
+.faults p { font-size: 14px; line-height: 20px; white-space: nowrap }
+.says { margin-top: 10px; display: grid; gap: 8px }
+.says li { background: #fff; border-radius: 10px; padding: 12px 16px; overflow-wrap: anywhere }
+.says span { display: block; font-size: 14px; line-height: 20px; color: var(--ink-soft) }
+.who-list { margin-top: 8px; display: grid }
+.who-list button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px }
+.who-list li:first-child button { border: 0 }
+.who-list button:hover b { text-decoration: underline; text-underline-offset: 3px }
+.res { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; border-radius: 6px; padding: 3px 9px; background: #e9e9e9; white-space: nowrap }
+.res.ok { background: #d5efdf; color: #00602a } .res.half { background: #ffe5c2; color: #6b3d00 }
+.res.wrong, .res.quit, .res.left { background: #f9d9d6; color: #8c1d18 }
+
+.tabs-r { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 }
+.tabs-r button { font-size: 14px; line-height: 20px; padding: 7px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line) }
+.tabs-r button span { font-variant-numeric: tabular-nums; color: var(--ink-soft) }
+.tabs-r [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff }
+.tabs-r [aria-pressed=true] span { color: #fff }
+.screen-box { position: relative; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--line) }
+.screen-box.tall { max-width: 406px }
+.screen-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden }
+.screen-in * { animation: none !important; transition: none !important }
+.screen-in .desk { padding: 0; background: #fff }
+.spot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #1d4ed8cc; box-shadow: 0 0 0 2px #fff }
+.spot.bad { background: #fff; box-shadow: inset 0 0 0 4px #c2410c, 0 0 0 2px #fff }
+.play .spot { width: 22px; height: 22px; margin: -11px 0 0 -11px }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 10px }
+.legend .spot { position: static; margin: 0 } .legend .spot.bad { margin-left: 14px }
+
+.folk { margin-top: 12px }
+.folk button { width: 100%; display: grid; grid-template-columns: minmax(120px, 1fr) 170px minmax(140px, 1.2fr) minmax(0, 2fr); gap: 4px 20px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 15px }
+.folk li:last-child button { border-bottom: 1px solid var(--line) }
+.folk .on button, .folk button:hover { background: #fafafa }
+.folk .off button { opacity: .5 }
+.dots { display: flex; flex-wrap: wrap; gap: 4px }
+.line { margin: 4px 0 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center }
+.play { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 24px }
+.steps-r { max-height: 640px; overflow: auto; background: #fff; border-radius: 12px; padding: 8px }
+.steps-r button { width: 100%; padding: 7px 10px 7px 58px; border-radius: 6px; font-size: 15px; line-height: 21px; position: relative; overflow-wrap: anywhere }
+.steps-r button > span { position: absolute; left: 10px; font-variant-numeric: tabular-nums; color: var(--ink-soft) }
+.steps-r button:hover { background: var(--soft) }
+.steps-r .bad b { color: #b3400b } .steps-r .good b { color: var(--press) }
+.steps-r .on button { background: #e6edff }
+.stick { position: sticky; top: 16px }
+
+.links { margin-top: 12px }
+.links li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 110px; gap: 4px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line) }
+.links div span { display: block; font-size: 14px; line-height: 20px } .links select { display: block; margin-top: 6px }
+code { font: 14px/20px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere }
+.links .flat { text-align: end }
+.hint-r { margin-top: 10px; font-size: 15px; line-height: 23px }
+.block > h3 { margin-top: 32px }
+.free { margin-top: 8px; display: grid; gap: 4px } .free a, .how summary { color: var(--press); font-weight: 600; font-size: 15px; text-underline-offset: 3px }
+.how { margin-top: 18px; max-width: 860px } .how summary { cursor: pointer; padding: 6px 0 } .how p { margin-top: 8px }
+.gate { max-width: 520px; padding-top: 14vh; display: grid; gap: 16px; justify-items: start }
+.gate label { display: grid; gap: 6px; width: 100%; font-size: 15px; font-weight: 500 } .gate input { font: inherit; font-size: 16px; padding: 11px 14px; border: 1px solid var(--edge); border-radius: 8px }
+
+@media (max-width: 1000px) {
+  .page-r { padding: 24px 16px 60px }
+  .cols, .play { grid-template-columns: minmax(0, 1fr) }
+  .steps-r { max-height: 320px }
+  .folk button { grid-template-columns: 1fr auto }
+  .links li { grid-template-columns: minmax(0, 1fr) } .links .flat { text-align: start }
+  .detail { padding: 20px 16px }
+}

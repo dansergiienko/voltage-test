@@ -1,0 +1,60 @@
+/* Кабінет на телефоні. На справжньому телефоні він на весь екран, на комп'ютері стоїть у рамці */
+
+.desk { height: 100%; background: #dcdcdc; display: grid; place-items: center; padding: 16px }
+.phone { position: relative; width: 406px; height: min(860px, 100%); border: 8px solid var(--ink); border-radius: 40px; overflow: hidden; background: #fff; display: flex; flex-direction: column }
+.ptop { height: 56px; flex: none; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 9px 0 16px }
+.ptop:has(.pback) { justify-content: flex-start; padding: 0 16px 0 8px; gap: 8px }
+.ptop h1 { font-size: 17px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pback { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; flex: none }
+.pmain { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; overscroll-behavior: contain }
+.pp { padding: 18px 16px 28px; animation: in .2s both }
+.ph { font-size: 24px; line-height: 31px; font-weight: 600; margin-bottom: 14px; text-wrap: balance }
+.ph2 { font-size: 18px; line-height: 25px; font-weight: 600; margin: 24px 0 6px }
+.pwho { font-size: 18px; line-height: 26px }
+.pbig { font-size: 38px; line-height: 48px; font-weight: 700; white-space: nowrap }
+.pnote { border-radius: 14px; padding: 20px; background: var(--soft); display: grid; gap: 10px; margin: 14px 0 }
+.pnote.mint { background: var(--mint) } .pnote.peach { background: var(--peach) }
+.pnote h2 { font-size: 19px; line-height: 26px; font-weight: 600 }
+.pnote .btn { margin-top: 6px }
+.phone .btn { min-height: 48px }
+.phone .good { color: var(--press) } .phone .bad:not(.field) { color: var(--red) }
+.phone .rows dd { font-weight: 600 }
+.phone .rows > div { padding: 12px 0 }
+.phone .rows dt { max-width: 74% }
+.phone .rows > div:last-child { border-bottom: 1px solid var(--line); padding-bottom: 12px }
+.phone .pp > .btn { margin-top: 20px }
+.psums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.psums button { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px 14px; display: grid; gap: 1px; font-size: 15px; line-height: 22px }
+.psums b { font-size: 22px; line-height: 29px; white-space: nowrap; letter-spacing: -.01em }
+.pline { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 53px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer }
+.pline > span > * { display: block }
+.pline b { font-weight: 600 }
+.pline span span { font-size: 14px; line-height: 21px }
+.pline .r { text-align: end; flex: none }
+.pline b, .pline .r b { white-space: nowrap }
+.pline > span:first-child b { white-space: normal }
+.pchips { flex-wrap: nowrap; overflow-x: auto; margin: 14px -16px 8px; padding: 0 16px; scrollbar-width: none; gap: 8px }
+.pchips .chip { flex: none; padding: 0 14px }
+.pfoot { position: sticky; bottom: 0; margin-top: auto; background: #fff; border-top: 1px solid var(--line); padding: 14px 16px 16px; display: grid; gap: 10px }
+.pswitch { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px }
+.pswitch p { font-size: 14px; line-height: 21px; margin-top: 2px }
+.pletter { gap: 8px }
+.tabs { flex: none; height: 72px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); background: #fff }
+.tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; line-height: 18px }
+.tabs [aria-current] { color: var(--press); font-weight: 600 }
+
+.pveil { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; animation: in .15s both }
+.pshade { flex: 1; background: #221f1f8c }
+.psheet { background: #fff; border-radius: 20px 20px 0 0; margin-top: -20px; padding: 24px 16px 16px; display: grid; gap: 12px; max-height: 88%; overflow: auto; outline: 0; animation: up .25s cubic-bezier(.2, .8, .3, 1) both }
+@keyframes up { from { translate: 0 40px } }
+.psheet h2 { font-size: 20px; line-height: 27px; font-weight: 600 }
+.psheet .pline { min-height: 53px; font-weight: 500 }
+
+@media (max-width: 900px) {
+  .desk { padding: 0; background: #fff; place-items: stretch }
+  .phone { width: 100%; height: 100%; border: 0; border-radius: 0 }
+}
+@media (max-width: 340px) {
+  .psums { grid-template-columns: 1fr }
+  .tabs button { font-size: 11px }
+}

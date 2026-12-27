@@ -1,0 +1,354 @@
+/* Кабінет. Кольори, розміри й відступи зняті з макетів у Figma */
+
+@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116 }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0460-052F, U+20B4 }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212 }
+
+:root {
+  color-scheme: light;
+  --ink: #221f1f; --ink-soft: #636060; --edge: #8a8787; --line: #e3e3e3; --soft: #f6f6f6;
+  --brand: #00a046; --press: #008037; --mint: #eaf7ef; --peach: #fff4e5; --rose: #fdeaea; --red: #b3261e;
+  --side: 220px; --gap: 48px;
+}
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100% }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/23px "Onest", system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow: hidden }
+h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; font: inherit }
+ul, ol { list-style: none }
+b, strong { font-weight: 600 }
+em, i { font-style: normal }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: start; -webkit-tap-highlight-color: #0001 }
+[hidden] { display: none !important }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+.i { width: 24px; height: 24px; flex: none; fill: currentColor; display: block }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* рамка */
+.cab { position: relative; height: 100%; display: grid; grid-template: 64px minmax(0, 1fr) / var(--side) minmax(0, 1fr); overflow: hidden; background: #fff; transition: grid-template-columns .3s cubic-bezier(.3, .7, .2, 1) }
+.top { grid-area: 1 / 1 / 2 / 3; padding: 0 24px 0 calc(var(--side) + 31px); background: var(--ink); color: #fff; border-bottom: 1px solid #2c2c2c; display: flex; align-items: center; gap: 16px; transition: padding-left .3s cubic-bezier(.3, .7, .2, 1) }
+.shop { display: flex; align-items: center; gap: 8px; margin-right: auto; line-height: 20px }
+.shop span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.who { display: flex; align-items: center; gap: 8px; padding: 4px; border-bottom: 1px solid #fff; white-space: nowrap }
+.who b { background: #0042cb; border-radius: 10px; font: 500 11px/16px "Onest", sans-serif; padding: 0 6px }
+.tool { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 6px; flex: none }
+.tool:hover, .fold:hover { background: #3b3737 }
+.tool.dot::after { content: ""; position: absolute; right: 3px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #f98b18; border: 1px solid var(--ink) }
+.brand-name { font-weight: 600; font-size: 15px; line-height: 20px; color: #06ba52; white-space: nowrap }
+.burger, .brand-name.small, .shade { display: none }
+
+.side { grid-area: 1 / 1 / 3 / 2; background: var(--ink); color: #fff; display: flex; flex-direction: column; z-index: 3; overflow: hidden auto; scrollbar-width: none }
+.brand { height: 64px; flex: none; border-bottom: 1px solid #2c2c2c; display: flex; align-items: center; justify-content: space-between; padding: 0 16px }
+.fold { width: 24px; height: 24px; border-radius: 6px; transition: rotate .3s }
+.side ul { display: grid; gap: 8px; padding: 12px 8px }
+.side li button { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; font-size: 14px; line-height: 20px; white-space: nowrap }
+.side li button:hover { background: #3b3737 }
+.side li .i { color: #bdbdbd }
+.side [aria-current] { border-color: #fff }
+.side [aria-current] .i { color: #fff }
+.help { margin: auto 8px 24px; height: 34px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 14px; line-height: 18px; color: #d2d2d2; white-space: nowrap }
+.help span { text-decoration: underline; text-underline-offset: 2px; margin-right: auto }
+.folded { --side: 64px }
+.folded .side .brand-name, .folded .help span, .folded .help .i:last-child { display: none }
+.folded .side li span:not(.i) { opacity: 0 }
+.folded .brand { justify-content: center }
+.folded .fold { rotate: 180deg }
+
+main { grid-area: 2 / 2 / 3 / 3; position: relative; overflow: hidden auto; outline: 0; background: #fff }
+.page { padding: 37px var(--gap) var(--gap); max-width: calc(1480px + 2 * var(--gap)); animation: in .25s both }
+@keyframes in { from { opacity: 0 } }
+
+/* текст */
+.h1 { font-size: 28px; line-height: 35px; font-weight: 600; text-wrap: balance }
+.h2 { font-size: 20px; line-height: 29px; font-weight: 600 }
+.h3 { font-size: 18px; line-height: 26px; font-weight: 600 }
+.big-title { font-size: 26px; line-height: 33px; font-weight: 600; text-wrap: balance }
+.link { color: var(--press); font-weight: 600; font-size: 14px; line-height: 20px }
+.link:hover { text-decoration: underline; text-underline-offset: 3px }
+
+/* кнопки */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border-radius: 6px; border: 1px solid var(--press); background: var(--press); color: #fff; font-weight: 600; line-height: 22px; text-align: center; transition: background .15s, color .15s, border-color .15s }
+.btn:hover { background: #006b2e; border-color: #006b2e }
+.btn.second { background: #fff; border-color: var(--ink); color: var(--ink) }
+.btn.second:hover { background: var(--soft) }
+.btn.quiet { background: none; border-color: transparent; color: var(--press); padding: 8px 12px }
+.btn.quiet:hover { background: var(--mint) }
+.btn.off { background: var(--line); border-color: var(--line); color: var(--ink-soft) }
+.btn.said { background: var(--ink); border-color: var(--ink); color: #fff }
+.btn.wide { width: 100% }
+.acts { display: flex; flex-wrap: wrap; gap: 12px }
+
+/* дві колонки, як у макетах: 760 і 404 */
+.two { display: grid; grid-template-columns: minmax(0, 760fr) minmax(0, 404fr); gap: 32px; align-items: start }
+.two > .col { display: grid; gap: 16px; align-content: start }
+.stack { display: grid; gap: 16px; justify-items: start }
+.stack > .rows, .stack > .panel, .stack > .grid, .stack > .field, .stack > p { justify-self: stretch }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px }
+.note { border-radius: 12px; padding: 28px; background: var(--soft); display: grid; gap: 14px; justify-items: start; align-content: start }
+.note h2 { font-size: 20px; line-height: 28px; font-weight: 600 }
+.note.mint { background: var(--mint) }
+.note.peach { background: var(--peach) }
+.note.mint > .i { color: var(--brand) }
+.note.wide { padding: 32px }
+.note.wide h2 { font-size: 22px }
+.head-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px }
+
+/* кроки */
+.steps { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 24px 0 32px }
+.steps li { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); line-height: 22px }
+.steps i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--line); font-weight: 600; flex: none }
+.steps .now { color: var(--ink); font-weight: 600 }
+.steps .now i { background: var(--ink); color: #fff }
+.steps .done { color: var(--ink) }
+.steps .done i { background: var(--brand); color: #fff }
+
+/* де платитимуть */
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px }
+.way-in { display: grid; gap: 16px; align-content: start; min-height: 254px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s, background .15s }
+.way-in:hover { border-color: var(--brand); background: #fbfefc }
+.way-in h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 4px }
+.way-in p { line-height: 23px }
+.way-in > .i { color: var(--ink-soft) }
+.round { width: 52px; height: 52px; border-radius: 50%; background: var(--mint); color: var(--brand); display: grid; place-items: center; flex: none }
+.round.s { width: 48px; height: 48px }
+
+/* поля */
+.field { display: grid; gap: 6px }
+.field > b, .field > label { justify-self: start; font-size: 14px; line-height: 20px; font-weight: 500 }
+.box { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px; background: #fff; border: 1px solid var(--edge); border-radius: 6px }
+.box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) }
+.box input { flex: 1; width: 100%; height: 100%; border: 0; outline: 0; background: none; padding: 0; font: inherit; line-height: 22px; color: inherit }
+.box input::placeholder { color: var(--ink-soft); opacity: 1 }
+.box .secret { -webkit-text-security: disc; text-security: disc }
+.box > .i { color: var(--ink-soft) }
+.field em { font-size: 14px; line-height: 20px; color: var(--red) }
+.field small { font-size: 14px; line-height: 20px }
+.field.bad .box { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) }
+.grid { display: grid; gap: 16px; align-items: start }
+.grid.pair { grid-template-columns: 240px 240px }
+
+/* вибір */
+.opts { display: grid; gap: 12px }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 13px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); background: #fff; font-weight: 500; line-height: 22px; transition: background .15s }
+.opt i, .way i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--edge); flex: none; background: #fff }
+.opt:hover { background: #fbfefc }
+.opt.on { background: var(--mint); box-shadow: inset 0 0 0 2px var(--brand) }
+.opt.on i, .way.on i { box-shadow: inset 0 0 0 6px var(--brand) }
+.switch { width: 48px; height: 28px; border-radius: 14px; background: var(--edge); position: relative; flex: none; transition: background .2s }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: translate .2s }
+.switch[aria-checked=true] { background: var(--brand) }
+.switch[aria-checked=true]::after { translate: 20px 0 }
+
+/* мітки, рядки, галочки */
+.tag { display: inline-block; border-radius: 6px; padding: 4px 10px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap }
+.tag.good { background: var(--mint); color: var(--press) }
+.tag.warn { background: var(--peach); color: var(--ink) }
+.tag.bad { background: var(--rose); color: var(--red) }
+.tag.soft { background: var(--soft); color: var(--ink) }
+.rows > div { display: flex; justify-content: space-between; gap: 24px; padding: 15px 0; border-bottom: 1px solid var(--line) }
+.rows > div:last-child { border: 0; padding-bottom: 0 }
+.rows dt { flex: none; max-width: 60% }
+.rows dd { font-weight: 500; text-align: end }
+.rows dd.strong { font-weight: 600 }
+.ticks { display: grid; gap: 14px }
+.ticks li { display: flex; gap: 12px }
+.ticks .i { color: var(--brand) }
+.ticks.cross .i { color: var(--ink-soft) }
+.said-line { display: flex; gap: 12px; align-items: center; background: var(--mint); border-radius: 8px; padding: 14px 18px; font-weight: 500 }
+.said-line .i { color: var(--brand) }
+.quote { background: var(--soft); border-radius: 10px; padding: 18px 20px; overflow-wrap: anywhere }
+
+/* перевірки */
+.panel.state { padding: 24px 28px 16px }
+.state h2 { font-size: 18px; line-height: 23px; font-weight: 600 }
+.check { display: flex; gap: 16px; align-items: center; min-height: 62px }
+.check b { display: block; line-height: 22px }
+.check p { font-size: 14px; line-height: 20px; margin-top: 2px }
+.check button:hover b { text-decoration: underline; text-underline-offset: 3px }
+.check[data-is=later] { color: var(--ink-soft) }
+.mark { display: grid; place-items: center; position: relative; width: 32px; height: 32px; border-radius: 50%; flex: none; background: var(--soft); font-weight: 700; transition: background .3s }
+.mark::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--ink-soft); transition: opacity .3s }
+.mark::after { content: ""; position: absolute; left: 10px; top: 9px; width: 13px; height: 8px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; scale: .4; transition: opacity .3s, scale .45s cubic-bezier(.3, 1.6, .5, 1) }
+[data-is=now] .mark, .spin { background: conic-gradient(var(--brand) 0 27%, var(--line) 27.5% 99.5%, var(--brand)); mask: radial-gradient(circle, #0000 12.6px, #000 13.3px); animation: turn 1.3s linear infinite }
+.spin { display: block; width: 32px; height: 32px; border-radius: 50% }
+[data-is=now] .mark::before, [data-is=done] .mark::before, [data-is=alert] .mark::before { opacity: 0 }
+[data-is=done] .mark { background: var(--brand) }
+[data-is=done] .mark::after { opacity: 1; scale: 1 }
+[data-is=alert] .mark { background: #f98b18; color: var(--ink) }
+@keyframes turn { to { rotate: 1turn } }
+
+/* таблиці */
+.table { width: 100%; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff }
+.table .tr { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 12px; min-height: var(--row, 53px); padding: 0 20px; width: 100%; font-weight: 400 }
+.table .th { background: var(--soft); min-height: 48px; font-size: 14px; line-height: 20px; font-weight: 600 }
+.table .tr > * { overflow: hidden; text-overflow: ellipsis }
+.table button.tr:hover, .table .tr[data-closed]:hover { background: #fbfbfb }
+.table .tr[data-closed] { cursor: pointer }
+.table .num { font-weight: 600 }
+.table button.tr .id { color: var(--press); font-weight: 600 }
+.table .fresh { box-shadow: inset 3px 0 0 var(--brand) }
+.table .money { white-space: nowrap }
+.table .more { font-size: 14px; margin-left: 8px }
+.table .tight { --row: 48px }
+.plain .tr { padding: 0; border-bottom: 1px solid var(--line); min-height: 48px }
+.plain { border: 0; border-radius: 0 }
+.plain .th { background: none; min-height: 40px }
+.plain .sum, .plain .tail { border: 0; font-weight: 600 }
+.plain .tail { font-weight: 400 }
+
+/* фільтри й пошук */
+.chips { display: flex; flex-wrap: wrap; gap: 10px }
+.chip { height: 40px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 20px; font-size: 14px; font-weight: 500; white-space: nowrap }
+.chip[aria-pressed=true] { background: var(--mint); border-color: var(--brand) }
+.find { width: min(360px, 100%) }
+.find .box { height: 44px }
+
+/* суми на головній */
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.sums > * { background: var(--soft); border-radius: 10px; padding: 20px 24px; text-align: start }
+.sums .name { font-size: 14px; line-height: 20px; font-weight: 500 }
+.sums .money { font-size: 28px; line-height: 35px; font-weight: 600; white-space: nowrap; margin-top: 4px }
+.sums .link { margin-top: 4px; display: inline-block }
+.sums button { transition: background .15s }
+.sums button:hover { background: #efefef }
+
+/* телефон покупця */
+.buyer { width: 300px; min-height: 540px; margin: 0 auto; border: 8px solid var(--ink); border-radius: 36px; padding: 32px 14px 24px; display: flex; flex-direction: column; gap: 14px; background: #fff; text-align: center }
+.buyer.empty { justify-content: center; padding: 0 24px; color: var(--ink-soft) }
+.buyer .photo { height: 116px; border-radius: 12px; background: var(--mint); display: grid; place-items: center }
+.buyer .goods { font-weight: 500; overflow-wrap: anywhere }
+.buyer .price { font-size: 28px; line-height: 35px; font-weight: 700 }
+.way { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); text-align: start }
+.way i { width: 18px; height: 18px }
+.way.on { box-shadow: inset 0 0 0 2px var(--brand) }
+.way.on i { box-shadow: inset 0 0 0 5px var(--brand) }
+.way b, .way span { display: block }
+.way span { font-size: 14px; line-height: 20px; white-space: nowrap }
+.pay { background: var(--press); color: #fff; font-weight: 600; border-radius: 10px; padding: 13px }
+
+/* кошик на сайті */
+.cart h2 { font-size: 18px; line-height: 26px; font-weight: 600 }
+.cart { display: grid; gap: 16px; padding: 28px }
+.cart .item { display: flex; gap: 16px; align-items: center }
+.cart .pic { width: 74px; height: 58px; border-radius: 8px; background: var(--mint); display: grid; place-items: center; flex: none }
+.cart .choice { display: grid; gap: 10px }
+.cart .choice p { display: flex; align-items: center; gap: 12px; min-height: 51px; padding: 0 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line) }
+.cart .choice i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px #999696; flex: none }
+.cart .choice .on { box-shadow: inset 0 0 0 2px var(--brand); font-weight: 600 }
+.cart .choice .on i { box-shadow: inset 0 0 0 5px var(--ink) }
+.cart .order { background: var(--ink); color: #fff; font-weight: 600; text-align: center; border-radius: 8px; padding: 12px }
+
+/* вікно */
+.veil { position: absolute; inset: 0; z-index: 6; background: #00000094; display: grid; place-items: center; padding: 16px; overflow: auto; animation: in .15s both }
+.dialog { position: relative; width: min(560px, 100%); background: #fff; border-radius: 16px; padding: 32px; display: grid; gap: 16px; outline: 0; justify-items: start }
+.dialog > * { justify-self: stretch }
+.dialog > .acts { justify-self: start }
+.dialog h2 { font-size: 24px; line-height: 30px; font-weight: 600; padding-right: 48px; text-wrap: balance }
+.x { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-soft); border-radius: 6px }
+.x:hover { background: var(--soft) }
+.dialog > .x { position: absolute; right: 16px; top: 22px; justify-self: end }
+
+/* сповіщення */
+.toast { position: absolute; z-index: 5; right: 24px; top: 88px; width: min(400px, calc(100% - 32px)); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px #221f1f2e; display: flex; animation: drop .35s cubic-bezier(.2, .8, .3, 1) both }
+@keyframes drop { from { opacity: 0; translate: 0 -12px } }
+.toast .body { flex: 1; display: flex; gap: 14px; padding: 16px 0 16px 16px; border-radius: 10px 0 0 10px }
+.toast .body > i { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; flex: none }
+.toast b, .toast span span { display: block }
+.toast span span { font-size: 14px; line-height: 20px; margin-top: 2px }
+.toast .x { margin: 6px 6px 0 0 }
+
+.tip { position: fixed; z-index: 20; background: #fff; color: var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 14px; line-height: 20px; box-shadow: 0 6px 24px #0003; pointer-events: none }
+
+/* список товарів під полем */
+.pick { position: relative }
+.goods-list { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px #221f1f2e; overflow: hidden }
+.goods-list button { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding: 14px 16px; font-weight: 500 }
+.goods-list button:hover, .goods-list button:focus-visible { background: var(--mint) }
+.goods-list b { white-space: nowrap }
+
+/* чужі сторінки: вхід у WordPress, сторінка оплати */
+.outside { height: 100%; overflow: auto; background: var(--soft); display: grid; grid-template-rows: auto minmax(0, 1fr) }
+.outside .bar { background: var(--ink); color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 14px 24px; font-size: 14px; line-height: 22px }
+.outside .bar .right { margin-left: auto }
+.outside .center { display: grid; place-items: center; padding: 32px 16px }
+.sheet { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 36px; width: min(480px, 100%); display: grid; gap: 20px }
+.sheet.wide { width: min(640px, 100%) }
+.sheet h1 { font-size: 24px; line-height: 31px; font-weight: 600; text-wrap: balance }
+.payform { width: min(440px, 100%); display: grid; gap: 16px }
+.payform section { background: #fff; border-radius: 12px; padding: 28px; display: grid; gap: 14px }
+.payform .total { text-align: center; gap: 8px }
+.payform .total strong { font-size: 36px; line-height: 45px; font-weight: 700 }
+.payform .fast { height: 45px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 600; text-align: center }
+.payform .fast:hover { background: #3b3737 }
+.payform .or { text-align: center; font-size: 14px; line-height: 20px }
+.payform .safe { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px }
+.payform .safe .i { color: var(--ink-soft) }
+.payform .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+
+@media (max-width: 1240px) {
+  .two { grid-template-columns: minmax(0, 1fr); max-width: 760px }
+  .ways { grid-template-columns: minmax(0, 1fr); max-width: 760px }
+  .way-in { min-height: 0 }
+}
+@media (max-width: 1000px) {
+  :root { --side: 0px }
+  .cab { grid-template-rows: 56px minmax(0, 1fr) }
+  .top { padding: 0 8px; gap: 8px }
+  .burger, .brand-name.small { display: grid }
+  .brand-name.small { margin-right: auto }
+  .shop, .who, .tool.wide, .fold { display: none }
+  .burger span, .burger span::before, .burger span::after { width: 18px; height: 2px; border-radius: 1px; background: #fff; display: block }
+  .burger span { position: relative }
+  .burger span::before, .burger span::after { content: ""; position: absolute; top: -6px }
+  .burger span::after { top: 6px }
+  .shade { display: block; position: absolute; inset: 0; z-index: 7; background: #0006 }
+  .side { position: absolute; z-index: 8; inset: 0 auto 0 0; width: 264px; translate: -100% 0; visibility: hidden; transition: translate .3s, visibility .3s }
+  .menu .side { translate: 0 0; visibility: visible }
+  .side li button { height: 44px }
+  .side ul { gap: 4px }
+  .toast { top: 68px; right: 16px }
+}
+@media (max-width: 760px) {
+  :root { --gap: 16px }
+  .page { padding-top: 24px }
+  .h1 { font-size: 24px; line-height: 30px }
+  .panel, .note.wide { padding: 20px }
+  .note { padding: 20px }
+  .dialog { padding: 24px 20px }
+  .sheet { padding: 24px 20px }
+  .sums { grid-template-columns: 1fr; gap: 8px }
+  .sums > * { padding: 14px 16px }
+  .grid.pair { grid-template-columns: 1fr 1fr }
+  .steps { gap: 10px 18px; margin: 16px 0 20px }
+  .rows > div { gap: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+  [data-is=now] .mark, .spin { rotate: 45deg }
+}
+
+/* сценарій 2 */
+.pic-big { display: grid; place-items: center; width: 148px; height: 104px; border-radius: 10px; background: #fff }
+.terms { display: grid; gap: 10px; margin-top: 12px }
+.terms .opt, .terms-head { display: grid; grid-template-columns: 20px 1.15fr 1.3fr 1fr 1fr; gap: 12px; text-align: start }
+.terms .opt { min-height: 53px; font-weight: 400 }
+.terms-head { padding: 0 16px; font-size: 14px; line-height: 20px; font-weight: 500 }
+.strip-in { justify-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; background: var(--soft); border-radius: 10px; padding: 18px 20px }
+.strip-in p { font-size: 14px; line-height: 20px; margin-top: 2px }
+.lines > div { display: flex; align-items: center; gap: 12px 20px; min-height: 60px; border-top: 1px solid var(--line) }
+.lines > div:first-child { border: 0 }
+.lines > div > span:first-child { margin-right: auto }
+button.box { width: 100%; text-align: start }
+@media (max-width: 760px) {
+  .terms-head { display: none }
+  .terms .opt { grid-template-columns: 20px 1fr auto; padding: 12px 14px; gap: 2px 12px }
+  .terms .opt > :nth-child(3) { grid-area: 1 / 3 } .terms .opt > :nth-child(4) { grid-area: 2 / 2 } .terms .opt > :nth-child(5) { grid-area: 2 / 3; text-align: end }
+  .strip-in { flex-wrap: wrap }
+}
+
+/* сценарій 3 */
+.tries { margin: 14px 0 6px }
+.tries p { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 51px; border-bottom: 1px solid var(--line) }
+.strip-in.peach { background: var(--peach) }
+.strip-in.mint { background: var(--mint) }
+.strip-in .btn { flex: none }
+.find .box button { color: var(--ink-soft) }

@@ -1,0 +1,90 @@
+/* Усе, що навколо кабінету: вступ, завдання, питання. Навмисно сіре, щоб не сплутати з самим кабінетом */
+
+#app { height: 100dvh }
+.paper { height: 100%; overflow: auto; background: #e9e9e9; display: grid; justify-items: center; align-items: start; padding: clamp(16px, 9vh, 96px) 16px 32px }
+.leaf { width: min(660px, 100%); background: #fff; border-radius: 16px; padding: 40px 44px 44px; display: grid; gap: 16px; font-size: 18px; line-height: 27px; animation: in .25s both }
+.leaf h1 { font-size: 30px; line-height: 38px; font-weight: 600; text-wrap: balance; outline: 0 }
+.leaf .say { font-size: 20px; line-height: 30px }
+.leaf-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px }
+.heads-up { background: var(--peach); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; justify-items: start; font-size: 16px; line-height: 24px }
+
+.go { min-height: 48px; padding: 10px 24px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 600; font-size: 16px; line-height: 24px; text-align: center; border: 1px solid var(--ink) }
+.go:hover { background: #3b3737 }
+.go.line { background: none; color: var(--ink) }
+.go.line:hover { background: #0000000d }
+.go.bare { background: none; border-color: transparent; color: var(--ink); padding: 10px 12px; font-weight: 500 }
+.go.bare:hover { text-decoration: underline; text-underline-offset: 3px }
+.go.glow { background: var(--press); border-color: var(--press) }
+
+.facts { background: var(--soft); border-radius: 12px; padding: 20px 24px; font-size: 16px; line-height: 24px }
+.leaf .facts h2 { font-size: 17px; line-height: 24px; font-weight: 600; margin-bottom: 8px }
+.facts dl > div { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 5px 0 }
+.facts dt { width: 170px }
+.facts dd { font-weight: 600; overflow-wrap: anywhere }
+
+.menu-list { display: grid; gap: 10px }
+.menu-list a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 14px 18px; border-radius: 10px; background: var(--soft); color: inherit; text-decoration: none; font-size: 16px; line-height: 24px }
+.menu-list a:hover { background: #ececec }
+
+/* питання */
+.ask { border: 0; margin: 0; padding: 0; display: grid; gap: 10px }
+.ask legend { margin-bottom: 10px }
+.ask legend, .ask-field > span:first-child { font-weight: 600; font-size: 16px; line-height: 23px; padding: 0; text-wrap: pretty }
+.ask-field { display: grid; gap: 8px }
+.ask-field input, .ask-field textarea, .three input { width: 100%; font: inherit; font-size: 16px; line-height: 23px; color: inherit; background: #fff; border: 1px solid var(--edge); border-radius: 8px; padding: 11px 14px; resize: vertical }
+.ask-field input:focus, .ask-field textarea:focus, .three input:focus { outline: 2px solid var(--ink); outline-offset: -1px }
+.ask-field .uah { position: relative; display: block; width: 200px; font-weight: 400 }
+.ask-field .uah { font-size: 0 }
+.ask-field .uah::after { content: "₴"; position: absolute; right: 14px; top: 12px; font-size: 16px; line-height: 23px }
+.bad > em, .ask-field em { color: var(--red); font-size: 14px; line-height: 20px }
+.bad input { border-color: var(--red) }
+.picks { display: flex; flex-wrap: wrap; gap: 8px }
+.picks button { min-height: 44px; padding: 9px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--edge); font-size: 16px; line-height: 23px; text-align: start }
+.picks button:hover { background: var(--soft) }
+.picks [aria-checked=true], .scale [aria-checked=true], .picks [aria-checked=true]:hover { background: var(--ink); color: #fff; box-shadow: none }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.scale { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px }
+.scale button { height: 48px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--edge); text-align: center; font-weight: 600; font-size: 17px }
+.scale button:hover { background: var(--soft) }
+.scale [aria-checked=true]:hover { background: var(--ink) }
+.ends { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px }
+
+/* смуга з завданням і місце для кабінету */
+.room { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); position: relative; overflow: hidden }
+.stage { position: relative; overflow: hidden; min-height: 0 }
+.strip { background: #e9e9e9; display: flex; align-items: center; gap: 24px; padding: 10px 16px 10px 20px; font-size: 15px; line-height: 21px }
+.strip .words { flex: 1; max-width: 1180px }
+.strip .words dl { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 5px }
+.strip .words dl > div { display: flex; gap: 7px }
+.strip .words dd { font-weight: 600 }
+.strip-acts { display: flex; gap: 4px; flex: none; margin-left: auto }
+.strip .go { min-height: 42px; padding: 8px 18px; font-size: 15px; line-height: 22px; white-space: nowrap }
+.strip .go.bare { padding: 8px 12px }
+.fold-task { display: none }
+
+.after { position: absolute; right: 0; top: 0; bottom: 0; width: min(480px, 100%); background: #fff; box-shadow: -10px 0 40px #221f1f3d; z-index: 30; overflow: auto; animation: slide .3s cubic-bezier(.2, .8, .3, 1) both }
+@keyframes slide { from { translate: 60px 0; opacity: 0 } }
+.after-in { padding: 32px 32px 40px; display: grid; gap: 22px; font-size: 16px; line-height: 24px }
+.after h1 { font-size: 26px; line-height: 33px; font-weight: 600; outline: 0 }
+.after h1 + p { margin-top: -12px }
+.after.alone { position: static; width: min(660px, 100%); border-radius: 16px; box-shadow: none }
+.after.alone .after-in { padding: 40px 44px 44px }
+.asking .stage { pointer-events: none }
+
+@media (max-width: 900px) {
+  .leaf { padding: 24px 20px 28px; font-size: 17px; line-height: 25px }
+  .leaf h1 { font-size: 25px; line-height: 32px }
+  .leaf .say { font-size: 18px; line-height: 27px }
+  .facts { padding: 16px }
+  .facts dt { width: 100% }
+  .after-in, .after.alone .after-in { padding: 24px 20px 32px }
+  .strip { padding: 6px 8px; gap: 8px; flex-wrap: wrap }
+  .strip .words { display: none; order: 3; flex-basis: 100%; padding: 4px 8px 10px; max-height: 60vh; overflow: auto }
+  .strip.open .words, .strip.free .words { display: block }
+  .strip.free { flex-wrap: nowrap } .strip.free .words { flex-basis: auto; order: 0; padding: 0 8px }
+  .strip.open .strip-acts .bare { display: block }
+  .fold-task { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; font-weight: 600; font-size: 15px }
+  .fold-task::after { content: ""; width: 8px; height: 8px; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; margin-top: -4px }
+  .open .fold-task::after { rotate: 225deg; margin-top: 4px }
+  .strip .go { min-height: 40px }
+}
